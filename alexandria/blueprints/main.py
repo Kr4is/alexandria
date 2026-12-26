@@ -14,6 +14,7 @@ from alexandria.services.books import (
     get_reading_and_finished_lists,
 )
 from alexandria.services.calendar import build_calendar_context, get_active_months
+from alexandria.services.share_card import build_metrics, card_etag, describe
 from alexandria.services.stats import build_stats_context
 
 bp = Blueprint('main', __name__)
@@ -111,7 +112,10 @@ def index():
 @bp.route('/book/<int:book_id>')
 def book_detail(book_id):
     book = get_book_or_404(book_id)
-    return render_template('book_detail.html', book=book)
+    metrics = build_metrics(book)
+    return render_template(
+        'book_detail.html', book=book, etag=card_etag(book, metrics), description=describe(book, metrics),
+    )
 
 
 @bp.route('/stats')

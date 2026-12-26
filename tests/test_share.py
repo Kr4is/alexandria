@@ -304,3 +304,41 @@ def test_share_and_download_are_named_icon_buttons(client, make_book):
     html = client.get(f'/book/{make_book()}/share').get_data(as_text=True)
     assert 'aria-label="Share"' in html
     assert 'aria-label="Download card"' in html
+
+
+# --- link previews for every other public page ---------------------------------
+
+@pytest.mark.parametrize('path', ['/', '/stats', '/calendar', '/shelf/Favs'])
+def test_public_pages_carry_a_link_preview(client, make_book, path):
+    make_book(shelves='Favs')
+    html = client.get(path).get_data(as_text=True)
+    assert 'property="og:image" content="http://localhost/library.png?v=' in html
+    assert html.count('property="og:description"') == 1
+    assert 'A personal library: what is being read' not in html  # every page describes itself
+
+
+def test_a_book_page_previews_with_its_own_card(client, make_book):
+    book = make_book(title='Say "Yes" & <Go>')
+    html = client.get(f'/book/{book}').get_data(as_text=True)
+    assert f'content="http://localhost/book/{book}/card.png?v=' in html
+    assert '<Go>' not in html
+
+
+def test_links_are_https_behind_a_tls_proxy(client, make_book):
+    html = client.get(f'/book/{make_book()}/share', headers={'X-Forwarded-Proto': 'https'}).get_data(as_text=True)
+    assert 'content="https://localhost/book/' in html
+
+
+def test_library_card_renders_and_revalidates(app, client, make_book):
+    book = make_book(status='finished', date_finished=datetime.now(UTC), page_count=300)
+    with app.app_context():
+        share_card.cover_store.save(book, _png((300, 450)))
+        assert share_card.library_metrics()['covers'] == [book]
+    resp = client.get('/library.png')
+    assert resp.mimetype == 'image/png'
+    assert Image.open(io.BytesIO(resp.data)).size == (1200, 630)
+    assert client.get('/library.png', headers={'If-None-Match': resp.headers['ETag']}).status_code == 304
+
+
+def test_library_card_of_an_empty_library(client):
+    assert client.get('/library.png').status_code == 200

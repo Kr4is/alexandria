@@ -1,3 +1,4 @@
+{% from '_macros.html' import social with context -%}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,6 +8,10 @@
     <meta name="theme-color" content="#f4f1ea">
     <meta name="color-scheme" content="light">
     <title>{% block title %}{{ config['APP_NAME'] }}{% endblock %}</title>
+    {% block social -%}
+    {{ social(self.title(), self.description(), url_for('share.library_png', v=now.strftime('%Y%m%d'), _external=True),
+              config['APP_NAME'] ~ ': books on file, out now and finished this year', request.url) }}
+    {%- endblock %}
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="preload" href="{{ url_for('static', filename='fonts/BigShouldersDisplay-700-900.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -15,6 +20,9 @@
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
     {% block head %}{% endblock %}
 </head>
+
+{#- Only ever printed inside the social tags above. -#}
+{% if false %}{% block description %}A personal library: what is being read, what has been finished, and when.{% endblock %}{% endif %}
 
 {% set ep = request.endpoint or '' %}
 <body class="{% block body_class %}{% endblock %}">

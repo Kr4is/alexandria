@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import rec with context %}
 
+{% block description %}{{ books|length }} {{ 'volume' if books|length == 1 else 'volumes' }} on the shelf “{{ name }}”.{% endblock %}
+
 {% block title %}{{ name }} · Shelf · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}

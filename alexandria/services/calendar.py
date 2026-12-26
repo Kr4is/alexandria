@@ -5,7 +5,7 @@ from alexandria.constants import BookStatus
 from alexandria.models import Book
 
 
-WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 
 def _event_for(book: Book, kind: str) -> dict:
@@ -50,7 +50,7 @@ def get_active_months() -> list[tuple[int, int]]:
 
 def build_calendar_context(year: int, month: int) -> dict:
     """Single DB query — builds grid + full navigation context for one month."""
-    cal = calendar.Calendar(firstweekday=6)
+    cal = calendar.Calendar(firstweekday=calendar.MONDAY)
     events_by_date = defaultdict(list)
     active_set: set[tuple[int, int]] = set()
 

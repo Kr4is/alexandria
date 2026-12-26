@@ -83,3 +83,11 @@ class TestBuildCalendarContext:
             db.session.commit()
             ctx = build_calendar_context(2026, 1)
             assert ctx['next_month'] is None
+
+
+def test_weeks_start_on_monday(app):
+    from alexandria.services.calendar import build_calendar_context
+    with app.app_context():
+        ctx = build_calendar_context(2026, 12)
+    assert ctx['weekday_headers'][0] == 'Mon'
+    assert all(week[0]['date'].weekday() == 0 for week in ctx['weeks'])
