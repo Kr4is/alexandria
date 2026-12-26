@@ -29,7 +29,8 @@
   .cal-strip [data-d="2"] { background: var(--color-roll-2); }
   .cal-strip [data-d="3"] { background: var(--color-roll-3); }
   .cal-strip [data-d="4"] { background: var(--color-roll-4); }
-  .cal-strip span[data-d] { border-style: dashed; opacity: .6; }
+  .cal-strip span[data-d] { border-style: dashed; }
+  .cal-strip .ahead { background: var(--color-paper); }
   .cal-strip a:hover { box-shadow: 3px 3px 0 var(--color-type); transform: translate(-1px, -1px); }
   .cal-strip a[aria-current] { outline: 3px solid var(--color-type); outline-offset: 2px; }
   .cal-strip b { font-size: 13px; font-weight: 700; }

@@ -390,6 +390,7 @@
   .month[data-d="2"] { background: var(--color-roll-2); }
   .month[data-d="3"] { background: var(--color-roll-3); }
   .month[data-d="4"] { background: var(--color-roll-4); }
+  .month.ahead { background: var(--color-paper); } /* still to come: not an empty month yet */
   .month h3 { margin: 0 0 6px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .days > i { aspect-ratio: 1; position: relative; display: flex; align-items: center; justify-content: center; }
@@ -481,6 +482,13 @@
   .dial span { font-size: 10px; letter-spacing: .04em; }
   .dial small { display: none; }
   .tally b { font-size: 52px; }
+  /* narrow cards: the stamp makes room for the 44px tab beside it */
+  .rec:not(.row) .stamp-wrap { padding-left: 6px; }
+  .rec:not(.row) .rec-body { padding-inline: 9px; }
+  .rec:not(.row) .t { font-size: 11.5px; letter-spacing: 0; white-space: nowrap; }
+  .rec-status { font-size: 10.5px; letter-spacing: 0; padding-inline: 5px; }
+  .rec:not(.row) .stamp.xs { font-size: 13px; padding-inline: 4px; }
+  .rec:not(.row) .stamp.xs.returned { font-size: 15px; width: min-content; white-space: normal; text-align: center; }
   .toast { bottom: 90px; max-width: calc(100% - 32px); }
   .stamp.big { font-size: 26px; }
   .finish-stamp { right: 10px; top: 10px; }

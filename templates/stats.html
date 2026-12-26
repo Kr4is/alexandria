@@ -127,7 +127,7 @@
                 {% set summary = m.name ~ ' ' ~ roll_year ~ ': ' ~ m.started ~ ' started, ' ~ m.finished ~ ' finished' %}
                 <li>
                     {% if n %}<a class="month" data-d="{{ m.density }}" href="{{ url_for('main.calendar', year=roll_year, month=m.month) }}" aria-label="{{ summary }}. Open the calendar.">
-                    {%- else %}<div class="month" data-d="0" role="img" aria-label="{{ summary }}">{% endif %}
+                    {%- else %}<div class="month{% if (roll_year, m.month) > (today.year, today.month) %} ahead{% endif %}" data-d="0" role="img" aria-label="{{ summary }}">{% endif %}
                         <h3><span>{{ m.abbr }}</span><span>{% if n %}{% if m.started %}{{ m.started }}S{% endif %}{% if m.started and m.finished %} {% endif %}{% if m.finished %}{{ m.finished }}F{% endif %}{% else %}&mdash;{% endif %}</span></h3>
                         <span class="days">
                             {%- for c in m.cells -%}

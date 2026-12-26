@@ -278,6 +278,22 @@ def test_the_stamp_never_lands_on_the_title(title):
     assert _title_bottom_right_is_clear(title)
 
 
+def test_the_public_rating_gives_way_to_the_stamp():
+    """A rated, returned book: right of the owner's rating and left of the stamp there is only stock."""
+    book = _book(title='Dune', status='dnf', personal_rating=2.5, average_rating=4.3)
+    png, _ = share_card.render_card(book, cover=Image.new('RGB', (300, 450), 'navy'))
+    gap = Image.open(io.BytesIO(png)).convert('RGB').crop((690, 285, 730, 320))
+    assert len(set(gap.getdata())) == 1
+
+
+def test_a_two_digit_day_stays_inside_the_slip():
+    book = _book(status='finished', date_started=datetime(2026, 11, 6, tzinfo=UTC),
+                 date_finished=datetime(2026, 11, 26, tzinfo=UTC), date_added=datetime(2026, 11, 1, tzinfo=UTC))
+    png, _ = share_card.render_card(book, cover=Image.new('RGB', (300, 450), 'navy'))
+    inner_edge = Image.open(io.BytesIO(png)).convert('RGB').crop((1125, 450, 1134, 500))
+    assert set(inner_edge.getdata()) == {(0xff, 0xfd, 0xf8)}
+
+
 def test_the_returned_stamp_stays_inside_the_card():
     png, _ = share_card.render_card(_book(status='dnf'), cover=Image.new('RGB', (300, 450), 'navy'))
     margin = Image.open(io.BytesIO(png)).convert('RGB').crop((1181, 0, 1200, 630))

@@ -70,7 +70,7 @@
             <li>
                 {% if m.active %}
                 <a href="{{ url_for('main.calendar', year=m.year, month=m.month) }}" data-d="{{ m.density }}" aria-label="{{ summary }}"{% if m.selected %} aria-current="page"{% endif %}>
-                {%- else %}<span data-d="0" aria-label="{{ summary }}" role="img">{% endif %}
+                {%- else %}<span data-d="0"{% if (m.year, m.month) > (today.year, today.month) %} class="ahead"{% endif %} aria-label="{{ summary }}" role="img">{% endif %}
                     <b>{{ m.abbr }}</b>
                     <small aria-hidden="true">{% if n %}{% if m.started %}<span class="ink-s">{{ m.started }}S</span>{% endif %}{% if m.finished %} <span class="ink-f">{{ m.finished }}F</span>{% endif %}{% else %}&mdash;{% endif %}</small>
                 {% if m.active %}</a>{% else %}</span>{% endif %}

@@ -401,7 +401,11 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
             draw.text((vx, ry + 44), '/ 5   MY RATING', font=_font('mono', 20, 600), fill=TYPE, anchor='ls')
             if public:
                 vx += draw.textlength('/ 5   MY RATING', font=_font('mono', 20, 600)) + 28
-                draw.text((vx, ry + 44), f'PUBLIC {_num(public)}', font=_font('mono', 20, 400), fill=TYPE, anchor='ls')
+                label, label_font = f'PUBLIC {_num(public)}', _font('mono', 20, 400)
+                under_stamp = clear and ry + 46 - 118 > clear[0] \
+                    and vx + draw.textlength(label, font=label_font) > left + clear[1]
+                if not under_stamp:  # the owner's rating matters more than the public one
+                    draw.text((vx, ry + 44), label, font=label_font, fill=TYPE, anchor='ls')
         else:
             draw.text((left, ry + 44), f'PUBLIC RATING {_num(public)} / 5',
                       font=_font('mono', 22, 600), fill=TYPE, anchor='ls')
@@ -415,11 +419,14 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     items = metrics['items'][:4]
     if items:
         col_w = width / len(items)  # the figures share the whole slip, however many there are
+        size = 62
+        while size > 40 and any(draw.textlength(v, font=_font('dater', size, 900)) > col_w - 40 for v, _ in items):
+            size -= 2
         for i, (value, label) in enumerate(items):
             cx = left + i * col_w + (24 if i == 0 else 22)
             if i:
                 draw.line((left + i * col_w, slip_top + 54, left + i * col_w, slip_bottom - 16), fill=TYPE, width=2)
-            draw.text((cx, slip_bottom - 52), value, font=_font('dater', 62, 900), fill=TYPE, anchor='ls')
+            draw.text((cx, slip_bottom - 52), value, font=_font('dater', size, 900), fill=TYPE, anchor='ls')
             draw.text((cx, slip_bottom - 22), label.upper(), font=_font('mono', 16, 600), fill=TYPE, anchor='ls')
 
     # the stamp lands on the slip's top-right corner
