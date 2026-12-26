@@ -97,10 +97,11 @@
   .bk-empty { margin: 0; font-family: var(--font-mono); font-size: 14px; }
 
   .bk-nums {
-    margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    margin: 0; display: flex; flex-wrap: wrap;
     border-top: var(--rule); border-left: var(--rule); background: var(--color-slip);
   }
-  .bk-nums > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 16px 18px; border-right: var(--rule); border-bottom: var(--rule); }
+  /* cells grow, so a short last row never leaves a hole */
+  .bk-nums > div { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 16px 18px; border-right: var(--rule); border-bottom: var(--rule); }
   .bk-nums dt { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
   .bk-nums dd { margin: 0; font-family: var(--font-dater); font-weight: 900; font-size: clamp(48px, 4.6vw, 72px); line-height: .85; }
   .bk-nums dd small { font-family: var(--font-mono); font-weight: 600; font-size: 15px; }
@@ -119,10 +120,13 @@
   .sh-rating b { font-family: var(--font-dater); font-weight: 900; font-size: clamp(48px, 5vw, 72px); line-height: .85; }
   .sh-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
   .sh-actions .input { flex: 1 1 260px; min-width: 0; width: auto; font-family: var(--font-mono); font-size: 14px; }
+  .sh-icon { width: 52px; padding: 0; }
+  .sh-icon svg { fill: none; stroke: currentColor; stroke-width: 2.5; }
   .sh-actions [hidden] { display: none; }
   .sh-msg { min-height: 1.5em; margin: 0; font-family: var(--font-mono); font-size: 14px; }
   .sh-card { margin: 0; }
-  .sh-card img { display: block; width: 100%; height: auto; border: var(--rule); box-shadow: 8px 8px 0 var(--color-type); background: var(--color-slip); }
+  /* The PNG has its own frame inside a 20px paper margin: pull that margin out so the frame sits on the page grid. */
+  .sh-card img { display: block; width: calc(100% * 1200 / 1160); max-width: none; height: auto; margin: calc(100% * -20 / 1160); }
   .sh-card figcaption { margin-top: 14px; font-family: var(--font-mono); font-size: 13px; }
 }
 
@@ -140,8 +144,7 @@
   .bk-desk > *, .bk-desk form > button, .bk-desk-end > * { flex: 1 1 auto; }
   .bk-desk-end { width: 100%; }
   .bk-log .log-row > .btn-stamp { flex: 1 1 auto; }
-  .bk-nums { grid-template-columns: 1fr 1fr; }
-  .bk-nums > div { padding: 12px; }
+  .bk-nums > div { flex-basis: 40%; padding: 12px; }
   .bk-nums dd { font-size: 42px; }
   .bk-lines li { grid-template-columns: 7.5em 1fr; }
 }

@@ -2,7 +2,7 @@
  * 500.html is standalone and carries its own inline CSS. */
 @layer components {
   /* ---------- stock radio cards (status pick) ---------- */
-  .stock-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .stock-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .stock-pick > legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .stock-pick label { position: relative; display: block; }
   .stock-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }

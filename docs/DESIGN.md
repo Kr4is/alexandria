@@ -16,7 +16,7 @@ The source of truth for tokens and components is `static/src/app.css`. Shared Ji
    | Did not finish | `stock-dnf` | plain slip `#fbfaf6` |
    | Read before | `stock-past` | manila `#d6c4a0` |
 2. **Ink = event.** Violet `ink-started` (#5236a8) means started, red `ink-finished` (#d8232a) means finished, black `ink-returned` means returned unread. Inks are never ornament, links or buttons.
-3. **One tonal ramp.** Density goes through five steps, `d0` to `d4`, from paper to 58% black. Busy months, hover fills and secondary grounds use these and nothing else.
+3. **One tonal ramp.** Density goes through five steps, `d0` to `d4`, from paper to 58% black. Hover fills and secondary grounds use these and nothing else. Stamps per month (`--color-roll-0..4`) run it backwards: an empty month is dark and a busy one is almost white, so the red and violet stamps stand out where there are most of them.
 4. **Ground and type.** Paper `#f4f1ea`, slip `#fffdf8`, type `#141414`. Rules are 2px solid type. Corners are square or a 6–8px card radius; no soft shadows. The only shadow is a hard offset in type colour for a lifted record.
 5. **Tabular digits everywhere.** Set on `body`.
 6. **One record held at a time.** Opening a card (`[data-record]` + `[data-hold]`) dims the rest; Esc returns it.
@@ -40,7 +40,8 @@ All three are self-hosted in `static/fonts` (latin subset, covers English, Spani
 - `.stamp.{started|finished|returned}.{xs|sm|med|big}`: ink stamps; use the `stamp()` macro.
 - `.pocket` > `.card` + `.pocket-sleeve`: a book that is out (reading). `.ruler` for progress, `.slip` for where stamps land and the page log, `.stepper` for page input.
 - `.drawer.{reading|finished|tbr|paused|dnf|plain}` > `.drawer-tab` + `.drawer-body`: a status drawer. `.drawer-body.grid6` for a cover grid.
-- `.rec` (and `.rec.row`): one book as an index card; use the `rec()` macro.
+- `.rec` (and `.rec.row`): one book as an index card; use the `rec()` macro. Every slot has a fixed height (two title lines, one author line, figures, stamp), so all cards in a grid match; the full title shows when the card is held. Nothing sits on top of the cover.
+- `.fold` > `div`: a record that unfolds in height when its `[data-record]` is held, so what sits below slides with it.
 - `.cover`: 2:3 ruled cover with a typed placeholder behind it; use the `cover()` macro.
 - `.tally`, `.segbar`, `.yearsel`, `.months` / `.month[data-d]` / `.days` / `.dot`: stats and calendar.
 - `.btn-stamp` (filled, primary), `.btn-line` (outline), `.field` / `.input` / `.hint`: forms.

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import cover, stamp, rec, status_tag, dater, legend, STATUS_LABELS with context %}
+{% from '_macros.html' import cover, stamp, rec, dater, legend, STATUS_LABELS with context %}
 
 {% set auth = current_user.is_authenticated %}
 {% set FORMATS = {'paper': 'Paper', 'ebook': 'Ebook', 'audiobook': 'Audiobook'} %}
@@ -19,17 +19,16 @@
 </form>
 {% endmacro %}
 
-{#- One filed book: the rec() card, a corner tab to pull it, and the record
+{#- One filed book: the rec() card, a tab beside the stamp to pull it, and the record
     behind it (dates, owner notes and owner actions). -#}
 {% macro filed(book, layout='card', show_status=false) %}
 {% set did = 'rec-' ~ book.id ~ '-d' %}
-<div class="ix-rec" data-record>
-    {{ rec(book, layout=layout) }}
-    {% if show_status %}{{ status_tag(book.status, class='ix-tag') }}{% endif %}
+<div class="ix-rec{{ ' row' if layout == 'row' }}" data-record>
+    {{ rec(book, layout=layout, show_status=show_status) }}
     <button type="button" class="ix-pull" data-hold aria-expanded="false" aria-controls="{{ did }}">
         <span aria-hidden="true">+</span><span class="sr-only">Pull the record for {{ book.title }}</span>
     </button>
-    <div class="ix-detail held-only" id="{{ did }}">
+    <div class="fold" id="{{ did }}"><div><div class="ix-detail">
         <dl class="ledger">
             {% if book.status in ('tbr', 'past') %}
             <dt>Added</dt><dd>{{ d(book.date_added) }}</dd>
@@ -68,7 +67,7 @@
                 data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">Withdraw</button>
         </div>
         {% endif %}
-    </div>
+    </div></div></div>
 </div>
 {% endmacro %}
 
@@ -170,7 +169,7 @@
             {% endif %}
         </div>
 
-        <div class="detail held-only" id="{{ tid }}-d">
+        <div class="fold" id="{{ tid }}-d"><div><div class="detail">
             <dl class="ledger">
                 <dt>Started</dt><dd>{{ d(started) }}</dd>
                 <dt>Days out</dt><dd>{{ days }}</dd>
@@ -191,7 +190,7 @@
                     data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">Withdraw</button>
             </div>
             {% endif %}
-        </div>
+        </div></div></div>
     </div>
     <div class="pocket-sleeve" aria-hidden="true"><span>{{ config['APP_NAME'] }}</span><span>Book pocket · {{ '%02d'|format(n) }}</span></div>
 </article>

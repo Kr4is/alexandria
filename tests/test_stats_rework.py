@@ -315,3 +315,15 @@ class TestRobustness:
             add(title='Aware', personal_rating=4, date_added=datetime(2025, 1, 1, tzinfo=UTC),
                 date_finished=datetime(2025, 3, 1, tzinfo=UTC))
             assert build_stats_context().highest_rated_book.title == 'Aware'
+
+
+class TestPagesTimeline:
+    def test_empty_months_become_one_zero_row(self):
+        labels = ['Oct 2024', 'Dec 2024', 'Jan 2025', 'Apr 2025', 'Nov 2025', 'Feb 2026']
+        assert S._pages_timeline(labels, [1, 2, 3, 4, 5, 6]) == [
+            ('Oct 2024', 1), ('Nov 2024', 0), ('Dec 2024', 2), ('Jan 2025', 3), ('Feb – Mar 2025', 0),
+            ('Apr 2025', 4), ('May – Oct 2025', 0), ('Nov 2025', 5), ('Dec 2025 – Jan 2026', 0), ('Feb 2026', 6),
+        ]
+
+    def test_no_history(self):
+        assert S._pages_timeline([], []) == []

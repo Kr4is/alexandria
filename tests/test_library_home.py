@@ -149,3 +149,10 @@ def test_authenticated_sees_actions(auth_client, make_book):
     assert 'name="status" value="reading"' in html
     assert 'name="current_page"' in html
     assert 'Owner-only note' in html
+
+
+def test_filtered_cards_carry_their_status_and_a_missing_author_keeps_its_line(client, make_book):
+    make_book(title='Anonymous', authors=None, status='tbr')
+    html = client.get('/?q=Anonymous').get_data(as_text=True)
+    assert 'rec-status' in html
+    assert 'Author not recorded' in html
