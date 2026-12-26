@@ -1,6 +1,7 @@
 """The interface in English, Spanish and Galician."""
 import re
 from datetime import UTC, datetime
+from html import unescape
 from io import BytesIO
 from pathlib import Path
 
@@ -131,6 +132,19 @@ def test_a_forged_cookie_is_ignored(client):
 ])
 def test_switcher_never_leaves_the_site(target):
     assert safe_next(target) == '/'
+
+
+@pytest.mark.parametrize('url', [
+    '/shelf/Lent%20to%20Ana', '/shelf/a%23b%3Fc%26d', '/?q=caf%C3%A9+%26+t%C3%A9&status=tbr',
+])
+def test_switcher_link_returns_to_the_same_page(client, url):
+    link = re.search(r'href="(/language/gl[^"]*)"', client.get(url).get_data(as_text=True))[1]
+    assert client.get(unescape(link)).location == url
+
+
+def test_login_notice_is_translated(client):
+    resp = client.get('/search', headers={'Accept-Language': 'es'}, follow_redirects=True)
+    assert 'Inicia sesión para acceder a esta página.' in resp.get_data(as_text=True)
 
 
 def test_header_marks_the_current_language(client):

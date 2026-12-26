@@ -59,7 +59,7 @@
             </nav>
             <ul class="langs" aria-label="{{ _('Language') }}">
                 {% for code, name in LANGUAGES.items() %}
-                <li><a href="{{ url_for('main.set_language', code=code, next=request.full_path) }}" lang="{{ code }}" hreflang="{{ code }}" rel="nofollow" title="{{ name }}"{% if code == current_lang() %} aria-current="true"{% endif %}><span aria-hidden="true">{{ code|upper }}</span><span class="sr-only">{{ name }}</span></a></li>
+                <li><a href="{{ url_for('main.set_language', code=code, next=(request.path|urlencode) ~ '?' ~ request.query_string.decode('ascii', 'ignore')) }}" lang="{{ code }}" hreflang="{{ code }}" rel="nofollow" title="{{ name }}"{% if code == current_lang() %} aria-current="true"{% endif %}><span aria-hidden="true">{{ code|upper }}</span><span class="sr-only">{{ name }}</span></a></li>
                 {% endfor %}
             </ul>
         </div>

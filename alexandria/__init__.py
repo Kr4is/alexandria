@@ -3,6 +3,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_babel import gettext
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from alexandria import i18n
@@ -30,6 +31,8 @@ def create_app() -> Flask:
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
+    login_manager.login_message = i18n.N_('Please log in to access this page.')
+    login_manager.localize_callback = gettext
     csrf.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)

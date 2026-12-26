@@ -461,17 +461,22 @@
   .drawer.third { grid-column: span 6; }
   .drawer.third:last-child { grid-column: span 12; }
 }
+@media (max-width: 1100px) {
+  /* The menu drops under the logo and the languages in one piece, never word by word. */
+  .top .wrap { gap: 0 8px; padding-top: 6px; padding-bottom: 6px; }
+  .nav { margin-left: 0; width: 100%; order: 3; }
+  .langs { margin-left: auto; }
+  .langs a { min-width: 40px; }
+}
 @media (max-width: 860px) {
+  .nav .long { display: none; }
   .pockets { grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 640px) {
-  .top .wrap { gap: 8px; padding-top: 6px; padding-bottom: 6px; }
-  .nav { margin-left: 0; width: 100%; gap: 0; justify-content: space-between; order: 3; }
-  .langs { margin-left: auto; }
-  .langs a { min-width: 40px; }
+  .top .wrap { gap: 8px; }
+  .nav { gap: 0; justify-content: space-between; }
   /* Tight enough for the menu to stay on one row in the three languages. */
   .nav a, .nav button { padding: 0 4px; font-size: 12px; font-stretch: 75%; letter-spacing: 0; white-space: nowrap; }
-  .nav .long { display: none; }
   .who { margin-left: auto; }
   .legend { gap: 6px 14px; font-size: 12px; }
   .dater { grid-template-columns: .9fr 1.35fr 1.9fr; }
