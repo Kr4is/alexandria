@@ -186,7 +186,7 @@
             </div>
             <div class="st-slip">
                 <h3 class="st-h3">Books finished, month by month</h3>
-                <p class="st-note mt-0">Darker means more books stamped finished that month.</p>
+                <p class="st-note mt-0">The lighter the month, the more books stamped finished.</p>
                 <div class="st-register-wrap" tabindex="0" role="region" aria-label="Books finished per month, by year">
                     <table class="st-register">
                         <caption class="sr-only">Books finished per month, by year</caption>
@@ -195,7 +195,7 @@
                             {% for year, counts in books_by_year_month.items()|sort(reverse=True) %}
                             <tr><th scope="row">{{ year }}</th>
                                 {% for m in months %}{% set n = counts.get(m, 0) %}
-                                <td data-d="{{ dstep(n) }}">{% if n %}{{ n }}{% else %}<span class="sr-only">0</span>{% endif %}</td>{% endfor %}
+                                <td data-d="{{ dstep(n) }}"{% if (year|int, loop.index) > (today.year, today.month) %} class="ahead"{% endif %}>{% if n %}{{ n }}{% else %}<span class="sr-only">0</span>{% endif %}</td>{% endfor %}
                             </tr>
                             {% endfor %}
                         </tbody>

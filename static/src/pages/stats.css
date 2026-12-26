@@ -75,17 +75,19 @@
   .st-pair td + td, .st-pair th:last-child { padding-left: 14px; }
   .st-pair .cell { display: flex; align-items: center; gap: 8px; }
 
-  /* the register: years by months, shaded on the ramp */
+  /* the register: years by months, the lighter, the more books */
   .st-register-wrap { overflow-x: auto; }
   .st-register { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: var(--font-mono); font-size: 13px; }
   .st-register thead th { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
   .st-register abbr { text-decoration: none; }
   .st-register tbody th { text-align: left; font-family: var(--font-dater); font-weight: 900; font-size: 20px; padding-right: 6px; }
-  .st-register td { text-align: center; height: 34px; font-weight: 700; border: 1px solid var(--color-d2); background: var(--color-d0); }
-  .st-register td[data-d="1"] { background: var(--color-d1); }
-  .st-register td[data-d="2"] { background: var(--color-d2); }
-  .st-register td[data-d="3"] { background: var(--color-d3); }
-  .st-register td[data-d="4"] { background: var(--color-d4); color: var(--color-slip); }
+  .st-register td { text-align: center; height: 34px; font-weight: 700; border: 1px solid var(--color-d2); }
+  .st-register td[data-d="0"] { background: var(--color-roll-0); }
+  .st-register td[data-d="1"] { background: var(--color-roll-1); }
+  .st-register td[data-d="2"] { background: var(--color-roll-2); }
+  .st-register td[data-d="3"] { background: var(--color-roll-3); }
+  .st-register td[data-d="4"] { background: var(--color-roll-4); }
+  .st-register td.ahead { background: var(--color-paper); }
 
   /* every book, stacked */
   .st-piles { scroll-padding-inline: 16px; display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); overflow-x: auto; padding: 12px 4px 4px; }
