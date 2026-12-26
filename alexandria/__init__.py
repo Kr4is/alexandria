@@ -3,8 +3,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_babel import gettext
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from alexandria import i18n
 from alexandria.blueprints import api, auth, books, main, share
 from alexandria.bootstrap import refresh_library_metadata, run_startup_bootstrap
 from alexandria.cli import register_cli
@@ -29,11 +31,14 @@ def create_app() -> Flask:
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
+    login_manager.login_message = i18n.N_('Please log in to access this page.')
+    login_manager.localize_callback = gettext
     csrf.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)
 
     register_template_filters(app)
+    i18n.init_app(app)
 
     @app.context_processor
     def inject_now():

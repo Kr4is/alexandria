@@ -14,6 +14,7 @@
     var root = document.querySelector('[data-scan]');
     if (!root) return;
 
+    var t = window.Alexandria.t;
     var $ = function (sel) { return root.querySelector(sel); };
     var view = $('[data-view]'), video = $('[data-video]');
     var noteBox = $('[data-note]'), noteTitle = $('[data-note-title]'), noteBody = $('[data-note-body]');
@@ -88,12 +89,12 @@
                 if (html === null) return;
                 result.innerHTML = html;
                 var state = result.querySelector('[data-state]');
-                announce(state && state.getAttribute('data-state') === 'found' ? 'Book found.' : 'Lookup finished.');
+                announce(state && state.getAttribute('data-state') === 'found' ? t('Book found.') : t('Lookup finished.'));
                 result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
             })
             .catch(function () {
                 result.innerHTML = '';
-                note('Lookup failed', 'The archives did not answer. Check your connection and try again.');
+                note(t('Lookup failed'), t('The archives did not answer. Check your connection and try again.'));
             })
             .then(function () { busy = false; result.removeAttribute('aria-busy'); });
     }
@@ -105,9 +106,9 @@
     }
 
     function renderSummary() {
-        var parts = [counts.added + ' added'];
-        if (counts.owned) parts.push(counts.owned + ' already in library');
-        if (counts.missing) parts.push(counts.missing + ' not found');
+        var parts = [t('%(n)s added', { n: counts.added })];
+        if (counts.owned) parts.push(t('%(n)s already in library', { n: counts.owned }));
+        if (counts.missing) parts.push(t('%(n)s not found', { n: counts.missing }));
         logSummary.textContent = parts.join(' · ');
     }
 
@@ -122,7 +123,7 @@
         // Titles come from outside APIs: only ever set as text, never as HTML.
         row.textContent = '';
         row.setAttribute('data-result', out.result);
-        var tag = { added: 'Filed', owned: 'In your library', missing: 'Not found', invalid: 'Not an ISBN' }[out.result] || 'Error';
+        var tag = { added: t('Filed'), owned: t('In your library'), missing: t('Not found'), invalid: t('Not an ISBN') }[out.result] || t('Error');
         row.appendChild(el('span', 'status-tag scan-tag scan-tag-' + out.result, tag));
         var body = el('div', 'scan-row-body');
         if (out.title) {
@@ -137,13 +138,13 @@
         row.appendChild(body);
         var actions = el('div', 'scan-row-actions');
         if (out.result === 'added') {
-            var undo = el('button', 'btn-line scan-undo', 'Undo');
+            var undo = el('button', 'btn-line scan-undo', t('Undo'));
             undo.type = 'button';
-            undo.setAttribute('aria-label', 'Undo: withdraw ' + out.title);
+            undo.setAttribute('aria-label', t('Undo: withdraw %(title)s', { title: out.title }));
             undo.addEventListener('click', function () { undoAdd(row, out, undo); });
             actions.appendChild(undo);
         } else if (out.result === 'missing') {
-            var retry = el('button', 'btn-line scan-undo', 'Try again');
+            var retry = el('button', 'btn-line scan-undo', t('Try again'));
             retry.type = 'button';
             retry.addEventListener('click', function () { delete seen[out.isbn]; row.remove(); counts.missing--; renderSummary(); enqueue(out.isbn); });
             actions.appendChild(retry);
@@ -160,10 +161,10 @@
             counts.added--; delete seen[out.isbn]; renderSummary();
             row.setAttribute('data-result', 'undone');
             row.textContent = '';
-            row.appendChild(el('span', 'status-tag scan-tag', 'Withdrawn'));
-            row.appendChild(el('div', 'scan-row-body', out.title + ' was removed. Scan it again to re-file it.'));
-            announce(out.title + ' withdrawn.');
-        }).catch(function () { button.disabled = false; announce('Could not undo. Try again.'); });
+            row.appendChild(el('span', 'status-tag scan-tag', t('Withdrawn')));
+            row.appendChild(el('div', 'scan-row-body', t('%(title)s was removed. Scan it again to re-file it.', { title: out.title })));
+            announce(t('%(title)s withdrawn.', { title: out.title }));
+        }).catch(function () { button.disabled = false; announce(t('Could not undo. Try again.')); });
     }
 
     function enqueue(raw) {
@@ -173,7 +174,7 @@
         log.hidden = false;
         var row = el('li', 'scan-row');
         row.setAttribute('data-result', 'pending');
-        row.appendChild(el('span', 'status-tag scan-tag', 'Reading…'));
+        row.appendChild(el('span', 'status-tag scan-tag', t('Reading…')));
         row.appendChild(el('div', 'scan-row-body', 'ISBN ' + isbn));
         logList.insertBefore(row, logList.firstChild);
         var body = new URLSearchParams({ isbn: isbn, status: batchStatus() });
@@ -191,27 +192,27 @@
                 if (out.result === 'invalid') delete seen[isbn];
                 paintRow(row, out);
                 renderSummary();
-                announce({ added: 'Filed ' + out.title, owned: out.title + ' is already in your library',
-                    missing: 'ISBN ' + isbn + ' not found', invalid: 'Not an ISBN' }[out.result] || 'Done');
+                announce({ added: t('Filed %(title)s', { title: out.title }), owned: t('%(title)s is already in your library', { title: out.title }),
+                    missing: t('ISBN %(isbn)s not found', { isbn: isbn }), invalid: t('Not an ISBN') }[out.result] || t('Done'));
             })
             .catch(function () {
                 delete seen[isbn];
-                paintRow(row, { result: 'error', isbn: isbn, message: 'The archives did not answer. Scan it again.' });
+                paintRow(row, { result: 'error', isbn: isbn, message: t('The archives did not answer. Scan it again.') });
             });
     }
 
     batchBox.addEventListener('change', function () {
         batchOpts.hidden = !batchBox.checked;
         result.innerHTML = '';
-        startBtn.textContent = 'Start camera';
-        if (stream) note(batchBox.checked ? 'Batch mode' : 'Looking for a barcode',
-            batchBox.checked ? 'Keep scanning: each book is filed as soon as it is read.' : 'Hold the barcode on the back cover inside the frame. The one starting 978 or 979.', false);
+        startBtn.textContent = t('Start camera');
+        if (stream) note(batchBox.checked ? t('Batch mode') : t('Looking for a barcode'),
+            batchBox.checked ? t('Keep scanning: each book is filed as soon as it is read.') : t('Hold the barcode on the back cover inside the frame. The one starting 978 or 979.'), false);
     });
 
     /* ---------- camera ---------- */
     function stop() {
         scanning = false;
-        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
         stream = null;
         video.srcObject = null;
         view.hidden = true;
@@ -233,8 +234,8 @@
             }
             if (navigator.vibrate) navigator.vibrate(60);
             stop();
-            startBtn.textContent = 'Scan another';
-            note('Barcode read', 'ISBN ' + isbn, false);
+            startBtn.textContent = t('Scan another');
+            note(t('Barcode read'), 'ISBN ' + isbn, false);
             lookup(isbn);
         }).catch(function () { setTimeout(tick, 400); });
     }
@@ -242,20 +243,20 @@
     function cameraProblem(err) {
         var name = err && err.name;
         if (name === 'NotAllowedError' || name === 'SecurityError') {
-            note('Camera blocked', 'Allow camera access for this site in your browser settings, then try again. You can still type the ISBN or take a photo.');
+            note(t('Camera blocked'), t('Allow camera access for this site in your browser settings, then try again. You can still type the ISBN or take a photo.'));
         } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-            note('No camera found', 'This device has no usable camera. Take a photo of the barcode or type the ISBN.');
+            note(t('No camera found'), t('This device has no usable camera. Take a photo of the barcode or type the ISBN.'));
         } else if (err && err.message === 'decoder-missing') {
-            note('Scanner not loaded', 'The barcode reader did not load. Reload the page, or type the ISBN.');
+            note(t('Scanner not loaded'), t('The barcode reader did not load. Reload the page, or type the ISBN.'));
         } else {
-            note('Camera unavailable', 'Another app may be using it. Close it and try again, or type the ISBN.');
+            note(t('Camera unavailable'), t('Another app may be using it. Close it and try again, or type the ISBN.'));
         }
     }
 
     function start() {
         result.innerHTML = '';
         startBtn.disabled = true;
-        note('Starting camera', 'Waiting for permission…', false);
+        note(t('Starting camera'), t('Waiting for permission…'), false);
         Promise.all([
             getDetector(),
             navigator.mediaDevices.getUserMedia({
@@ -271,9 +272,9 @@
             startBtn.hidden = true;
             stopBtn.hidden = false;
             stopBtn.focus();
-            if (batchBox.checked) note('Batch mode', 'Keep scanning: each book is filed as soon as it is read.', false);
-            else note('Looking for a barcode', 'Hold the barcode on the back cover inside the frame. The one starting 978 or 979.', false);
-            announce('Camera on. Looking for a barcode.');
+            if (batchBox.checked) note(t('Batch mode'), t('Keep scanning: each book is filed as soon as it is read.'), false);
+            else note(t('Looking for a barcode'), t('Hold the barcode on the back cover inside the frame. The one starting 978 or 979.'), false);
+            announce(t('Camera on. Looking for a barcode.'));
             scanning = true;
             tick();
         }).catch(function (err) {
@@ -288,18 +289,18 @@
         startBtn.addEventListener('click', start);
         stopBtn.addEventListener('click', function () {
             stop();
-            note('Camera off', 'Press Start camera to scan again.', false);
+            note(t('Camera off'), t('Press Start camera to scan again.'), false);
             startBtn.focus();
         });
     } else {
         startBtn.hidden = true;
-        note(window.isSecureContext ? 'No camera access' : 'Camera needs HTTPS',
+        note(window.isSecureContext ? t('No camera access') : t('Camera needs HTTPS'),
             window.isSecureContext
-                ? 'This browser cannot open a camera. Take a photo of the barcode or type the ISBN.'
-                : 'Browsers only allow the camera on pages served over HTTPS. Open this site through its HTTPS address, or take a photo or type the ISBN below.',
+                ? t('This browser cannot open a camera. Take a photo of the barcode or type the ISBN.')
+                : t('Browsers only allow the camera on pages served over HTTPS. Open this site through its HTTPS address, or take a photo or type the ISBN below.'),
             false);
     }
-    document.addEventListener('visibilitychange', function () { if (document.hidden && stream) { stop(); note('Camera off', 'Paused while the page was hidden.', false); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && stream) { stop(); note(t('Camera off'), t('Paused while the page was hidden.'), false); } });
     window.addEventListener('pagehide', stop);
 
     /* ---------- photo ---------- */
@@ -307,7 +308,7 @@
         var file = photoInput.files && photoInput.files[0];
         photoInput.value = '';
         if (!file) return;
-        note('Reading photo', 'One moment…', false);
+        note(t('Reading photo'), t('One moment…'), false);
         getDetector().then(function (d) {
             return createImageBitmap(file).then(function (bmp) {
                 return d.detect(bmp).then(function (codes) { if (bmp.close) bmp.close(); return codes; });
@@ -315,13 +316,13 @@
         }).then(function (codes) {
             var isbn = firstIsbn(codes);
             if (!isbn) {
-                note('No ISBN in that photo', 'Take it again closer, flat and in good light, with the whole barcode in view. Or type the number.', false);
+                note(t('No ISBN in that photo'), t('Take it again closer, flat and in good light, with the whole barcode in view. Or type the number.'), false);
                 return;
             }
-            note('Barcode read', 'ISBN ' + isbn, false);
+            note(t('Barcode read'), 'ISBN ' + isbn, false);
             if (batchBox.checked) enqueue(isbn); else lookup(isbn);
         }).catch(function () {
-            note('Could not read that photo', 'Try another photo, or type the ISBN.', false);
+            note(t('Could not read that photo'), t('Try another photo, or type the ISBN.'), false);
         });
     });
 

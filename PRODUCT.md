@@ -34,9 +34,9 @@ It is one person's own library, self-hosted, with the data in a single SQLite fi
 
 - Routes: collection `/`, book `/book/<id>`, stats `/stats`, calendar `/calendar`, search and add `/search`, edit, custom shelf `/shelf/<name>`, share `/book/<id>/share` and `/book/<id>/card.png`, login.
 - Anonymous visitors must never see private fields (personal notes) or management controls.
-- Interface languages: English, Spanish and Galician (confirmed 2026-11-14). Today the UI is English-only; translations are new work.
+- Interface languages: English, Spanish and Galician (confirmed 2026-11-14). The interface is translated; book data is shown as catalogued.
 - Single user, single worker, SQLite: no multi-user features.
-- Undecided: language selection mechanism (browser preference, switcher, or both).
+- Language selection: the browser's preference, with an EN/ES/GL switcher in the header that overrides it. Visitors whose browser asks for none of the three get `DEFAULT_LOCALE`.
 
 ## Brand Commitments
 

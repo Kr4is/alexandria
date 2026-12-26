@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import cover, rec %}
 
-{% block description %}Every book started and finished{% if current_label %} in {{ current_label }}{% endif %}, stamped on its day.{% endblock %}
+{% block description %}{{ _('Every book started and finished in %(month)s, stamped on its day.', month=current_label) if current_label else _('Every book started and finished, stamped on its day.') }}{% endblock %}
 
-{% block title %}{% if current_label %}{{ current_label }} · {% endif %}Calendar · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{% if current_label %}{{ current_label|upfirst }} · {% endif %}{{ _('Calendar') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 {# Month summary, computed from the grid handed over by build_calendar_context. #}
@@ -27,8 +27,8 @@
 
 <div class="cal">
     <header class="sec-head cal-head">
-        <h1>Calendar</h1>
-        <span class="aside">Every start stamped in violet, every finish in red, on the day it happened.</span>
+        <h1>{{ _('Calendar') }}</h1>
+        <span class="aside">{{ _('Every start stamped in violet, every finish in red, on the day it happened.') }}</span>
     </header>
 
     {% if active_months %}
@@ -37,24 +37,24 @@
     <div class="cal-bar">
         <div class="cal-step">
             {% if prev_month %}
-            <a class="cal-arrow" href="{{ url_for('main.calendar', year=prev_month[0], month=prev_month[1]) }}" aria-label="Previous month" title="Previous month"><span aria-hidden="true">&larr;</span></a>
+            <a class="cal-arrow" href="{{ url_for('main.calendar', year=prev_month[0], month=prev_month[1]) }}" aria-label="{{ _('Previous month') }}" title="{{ _('Previous month') }}"><span aria-hidden="true">&larr;</span></a>
             {% else %}
             <span class="cal-arrow off" aria-hidden="true">&larr;</span>
             {% endif %}
-            <h2 class="cal-title">{{ current_label }}</h2>
+            <h2 class="cal-title">{{ current_label|upfirst }}</h2>
             {% if next_month %}
-            <a class="cal-arrow" href="{{ url_for('main.calendar', year=next_month[0], month=next_month[1]) }}" aria-label="Next month" title="Next month"><span aria-hidden="true">&rarr;</span></a>
+            <a class="cal-arrow" href="{{ url_for('main.calendar', year=next_month[0], month=next_month[1]) }}" aria-label="{{ _('Next month') }}" title="{{ _('Next month') }}"><span aria-hidden="true">&rarr;</span></a>
             {% else %}
             <span class="cal-arrow off" aria-hidden="true">&rarr;</span>
             {% endif %}
         </div>
 
         <form method="GET" action="{{ url_for('main.calendar') }}" class="cal-jump">
-            <label for="month-select" class="label">Jump to</label>
+            <label for="month-select" class="label">{{ _('Jump to') }}</label>
             <select id="month-select" name="month_key" class="input"
                 onchange="var p = this.value.split('-'); this.form.elements['year'].value = p[0]; this.form.elements['month'].value = +p[1]; this.form.submit();">
                 {% for m in active_months %}
-                <option value="{{ m.key }}" {% if m.selected %}selected{% endif %}>{{ m.label }}</option>
+                <option value="{{ m.key }}" {% if m.selected %}selected{% endif %}>{{ m.label|upfirst }}</option>
                 {% endfor %}
             </select>
             <input type="hidden" name="year" value="{{ current_year }}">
@@ -64,23 +64,23 @@
 
     {# ------------------------------------------------ the year at a glance #}
     {% if year_strip %}
-    <nav class="cal-strip" aria-label="Months of {{ current_year }}">
+    <nav class="cal-strip" aria-label="{{ _('Months of %(year)s', year=current_year) }}">
         <ol>
             {% for m in year_strip %}
             {% set n = m.started + m.finished %}
-            {% set summary = m.label ~ ': ' ~ m.started ~ ' started, ' ~ m.finished ~ ' finished' %}
+            {% set summary = m.label|upfirst ~ ': ' ~ _('%(started)s started, %(finished)s finished', started=m.started, finished=m.finished) %}
             <li>
                 {% if m.active %}
                 <a href="{{ url_for('main.calendar', year=m.year, month=m.month) }}" data-d="{{ m.density }}" aria-label="{{ summary }}"{% if m.selected %} aria-current="page"{% endif %}>
                 {%- else %}<span data-d="0"{% if (m.year, m.month) > (today.year, today.month) %} class="ahead"{% endif %} aria-label="{{ summary }}" role="img">{% endif %}
                     <b>{{ m.abbr }}</b>
-                    <small aria-hidden="true">{% if n %}{% if m.started %}<span class="ink-s">{{ m.started }}S</span>{% endif %}{% if m.finished %} <span class="ink-f">{{ m.finished }}F</span>{% endif %}{% else %}&mdash;{% endif %}</small>
+                    <small aria-hidden="true">{% if n %}{% if m.started %}<span class="ink-s">{{ m.started }}{{ pgettext('initial', 'S') }}</span>{% endif %}{% if m.finished %} <span class="ink-f">{{ m.finished }}{{ pgettext('initial', 'F') }}</span>{% endif %}{% else %}&mdash;{% endif %}</small>
                 {% if m.active %}</a>{% else %}</span>{% endif %}
             </li>
             {% endfor %}
         </ol>
         <div class="ramp" aria-hidden="true">
-            <span>Stamps per month</span>
+            <span>{{ _('Stamps per month') }}</span>
             <i style="background: var(--color-roll-0)"></i>0
             <i style="background: var(--color-roll-1)"></i>1
             <i style="background: var(--color-roll-2)"></i>2
@@ -91,18 +91,18 @@
     {% endif %}
 
     {# ------------------------------------------------ the month's tally #}
-    <section aria-label="Summary for {{ current_label }}" class="cal-tally">
-        <div><b class="ink-finished">{{ ns.finished|length }}</b><span>Finished</span></div>
-        <div><b class="ink-started">{{ ns.started }}</b><span>Started</span></div>
-        <div><b>{{ ns.active_days }}</b><span>Active days</span></div>
+    <section aria-label="{{ _('Summary for %(month)s', month=current_label) }}" class="cal-tally">
+        <div><b class="ink-finished">{{ ns.finished|length }}</b><span>{{ status_label('finished', 2) }}</span></div>
+        <div><b class="ink-started">{{ ns.started }}</b><span>{{ pgettext('many', 'Started') }}</span></div>
+        <div><b>{{ ns.active_days }}</b><span>{{ _('Active days') }}</span></div>
     </section>
 
     {% if not ns.events %}
-    <p class="cal-quiet">Nothing was started or finished in {{ current_label }}.</p>
+    <p class="cal-quiet">{{ _('Nothing was started or finished in %(month)s.', month=current_label) }}</p>
     {% endif %}
 
     {# ------------------------------------------------ the date-due slip #}
-    <section class="cal-slip" aria-label="{{ current_label }} calendar">
+    <section class="cal-slip" aria-label="{{ _('Calendar') }}: {{ current_label }}">
         <div class="cal-grid" role="presentation">
             {% for weekday in weekday_headers %}
             <div class="cal-dow" aria-hidden="true">{{ weekday }}</div>
@@ -114,15 +114,15 @@
             <div class="cal-day{% if not cell.in_month %} out{% endif %}{% if cell.events %} on{% endif %}{% if is_today %} today{% endif %}">
                 {% if cell.in_month %}
                 <span class="cal-num">
-                    {%- if is_today %}<span class="sr-only">Today, </span>{% endif -%}
-                    <span class="sr-only">{{ cell.date.strftime('%A') }} </span>{{ cell.day }}
+                    {%- if is_today %}<span class="sr-only">{{ _('Today,') }} </span>{% endif -%}
+                    <span class="sr-only">{{ cell.date|weekday }} </span>{{ cell.day }}
                     {%- if 'started' in kinds %}<i class="ring s" aria-hidden="true"></i>{% endif -%}
                     {%- if 'finished' in kinds %}<i class="ring f" aria-hidden="true"></i>{% endif -%}
                 </span>
                 {% if cell.events %}
                 <ul class="cal-evs">
                     {% for event in cell.events %}
-                    {% set label = 'Started' if event.kind == 'started' else 'Finished' %}
+                    {% set label = _('Started') if event.kind == 'started' else _('Finished') %}
                     <li class="cal-ev {{ event.kind }}">
                         <span class="k" aria-hidden="true">{{ label }}</span>
                         <a href="{{ url_for('main.book_detail', book_id=event.book.id) }}" aria-label="{{ label }}: {{ event.book.title }}" title="{{ label }}: {{ event.book.title }}">{{ event.book.title }}</a>
@@ -139,7 +139,7 @@
 
     {# Phones: the same stamps as a list of days, with covers. #}
     {% if ns.events %}
-    <section class="cal-agenda" aria-label="{{ current_label }}, day by day">
+    <section class="cal-agenda" aria-label="{{ _('%(month)s, day by day', month=current_label|upfirst) }}">
         <ol>
             {% for week in weeks %}
             {% for cell in week %}
@@ -147,12 +147,12 @@
             <li>
                 <div class="cal-date{% if cell.date == today %} today{% endif %}">
                     <b>{{ cell.day }}</b>
-                    <span>{{ cell.date.strftime('%a') }}</span>
+                    <span>{{ cell.date|weekday(true) }}</span>
                 </div>
                 <ul>
                     {% for event in cell.events %}
                     {% set book = event.book %}
-                    {% set label = 'Started' if event.kind == 'started' else 'Finished' %}
+                    {% set label = _('Started') if event.kind == 'started' else _('Finished') %}
                     <li>
                         <a class="cal-entry" href="{{ url_for('main.book_detail', book_id=book.id) }}">
                             {{ cover(book, class='cal-cover') }}
@@ -177,8 +177,8 @@
     {% if ns.finished %}
     <section class="sec" aria-labelledby="cal-h-done">
         <div class="sec-head">
-            <h2 id="cal-h-done">Stamped finished</h2>
-            <span class="count">{{ ns.finished|length }} in {{ current_label }}</span>
+            <h2 id="cal-h-done">{{ _('Stamped finished') }}</h2>
+            <span class="count">{{ _('%(n)s in %(month)s', n=ns.finished|length, month=current_label) }}</span>
         </div>
         <div class="cal-done">
             {% for book in ns.finished %}{{ rec(book) }}{% endfor %}
@@ -188,9 +188,9 @@
 
     {% else %}
     <section class="cal-empty">
-        <h2>Nothing stamped yet</h2>
-        <p>Start a book and the day lands here in violet ink; finish it and that day gets a red stamp.</p>
-        <a class="btn-stamp" href="{{ url_for('main.index') }}">Go to the collection</a>
+        <h2>{{ _('Nothing stamped yet') }}</h2>
+        <p>{{ _('Start a book and the day lands here in violet ink; finish it and that day gets a red stamp.') }}</p>
+        <a class="btn-stamp" href="{{ url_for('main.index') }}">{{ _('Go to the collection') }}</a>
     </section>
     {% endif %}
 </div>

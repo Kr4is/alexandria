@@ -1,22 +1,22 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import stamp %}
 
-{% block title %}Not on the shelves · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Not on the shelves') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 <div class="nf">
     <section class="nf-slip" aria-labelledby="nf-title">
         <div class="nf-rows" aria-hidden="true">
-            <span>Call no.</span><span class="mono">{{ request.path|truncate(48, true, '…') }}</span>
-            <span>Status</span><span class="mono">Not found · 404</span>
+            <span>{{ _('Call no.') }}</span><span class="mono">{{ request.path|truncate(48, true, '…') }}</span>
+            <span>{{ _('Status') }}</span><span class="mono">{{ _('Not found · 404') }}</span>
         </div>
-        <p class="kicker m-0">Error 404</p>
-        <h1 id="nf-title">This volume isn't on the shelf</h1>
-        <p class="nf-lede">That page was never catalogued, or it has moved. Head back to the collection and find the book from there.</p>
+        <p class="kicker m-0">{{ _('Error 404') }}</p>
+        <h1 id="nf-title">{{ _("This volume isn't on the shelf") }}</h1>
+        <p class="nf-lede">{{ _('That page was never catalogued, or it has moved. Head back to the collection and find the book from there.') }}</p>
         <div class="nf-actions">
-            <a href="{{ url_for('main.index') }}" class="btn-stamp">Back to the collection</a>
+            <a href="{{ url_for('main.index') }}" class="btn-stamp">{{ _('Back to the collection') }}</a>
         </div>
-        <div class="nf-stamp" aria-hidden="true">{{ stamp('returned', None, 'big', label='Not on the shelves', rotate=-8, class='land') }}</div>
+        <div class="nf-stamp" aria-hidden="true">{{ stamp('returned', None, 'big', label=_('Not on the shelves'), rotate=-8, class='land') }}</div>
     </section>
 </div>
 {% endblock %}

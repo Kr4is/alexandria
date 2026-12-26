@@ -1,30 +1,30 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import cover, social, stamp, status_tag with context %}
-{% set page_url = url_for('share.book_share', book_id=book.id, _external=True) %}
-{% set card_url = url_for('share.card_png', book_id=book.id, v=etag[:8], _external=True) %}
+{% set page_url = url_for('share.book_share', book_id=book.id, lang=link_lang(), _external=True) %}
+{% set card_url = url_for('share.card_png', book_id=book.id, v=etag[:8], lang=link_lang(), _external=True) %}
 
 {% block title %}{{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block social %}
-    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description, card_url, 'Share card for ' ~ book.title, page_url, type='book') }}
+    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description, card_url, _('Share card for %(title)s', title=book.title), page_url, type='book') }}
     <link rel="canonical" href="{{ page_url }}">
 {% endblock %}
 
 {% block content %}
-<p class="bk-back"><a href="{{ url_for('main.book_detail', book_id=book.id) }}"><span aria-hidden="true">&larr;</span> Full record</a></p>
+<p class="bk-back"><a href="{{ url_for('main.book_detail', book_id=book.id) }}"><span aria-hidden="true">&larr;</span> {{ _('Full record') }}</a></p>
 
 <article class="sh" aria-labelledby="sh-title">
     <div class="sh-cover">
-        {{ cover(book, alt='Cover of ' ~ book.title, loading='eager', fetchpriority='high') }}
+        {{ cover(book, alt=_('Cover of %(title)s', title=book.title), loading='eager', fetchpriority='high') }}
     </div>
 
     <div class="sh-info">
         <div class="sh-kicker">
-            <span class="kicker">From the library · MS-{{ book.id }}</span>
+            <span class="kicker">{{ _('From the library') }} · MS-{{ book.id }}</span>
             {{ status_tag(book.status) }}
         </div>
         <h1 id="sh-title" class="bk-title">{{ book.title }}</h1>
-        {% if book.authors %}<p class="bk-by">by {{ book.authors }}</p>{% endif %}
+        {% if book.authors %}<p class="bk-by">{{ _('by %(author)s', author=book.authors) }}</p>{% endif %}
 
         {% if book.status == 'finished' and book.date_finished %}
         <div class="sh-stamp">{{ stamp('finished', book.date_finished, 'big', rotate=-4, class='bk-stamp land') }}</div>
@@ -36,11 +36,11 @@
 
         <div class="sh-rating">
             {% if m.my_rating %}
-            <span><b>{{ '%g'|format(m.my_rating) }}</b> / 5 · my rating</span>
+            <span><b>{{ m.my_rating|dec }}</b> {{ _('/ 5 · my rating') }}</span>
             {% else %}
-            <span>Not rated yet</span>
+            <span>{{ _('Not rated yet') }}</span>
             {% endif %}
-            {% if m.public_rating %}<span>Public rating {{ '%g'|format(m.public_rating) }} / 5</span>{% endif %}
+            {% if m.public_rating %}<span>{{ _('Public rating') }} {{ m.public_rating|dec }} / 5</span>{% endif %}
         </div>
 
         {% if m['items'] %}
@@ -52,12 +52,12 @@
         {% endif %}
 
         <div class="sh-actions">
-            <input class="input" id="share-url" type="text" readonly value="{{ page_url }}" aria-label="Link to this page" onfocus="this.select()">
-            <button class="btn-stamp" id="copy-btn" type="button" hidden>Copy link</button>
-            <button class="btn-line sh-icon" id="share-btn" type="button" aria-label="Share" title="Share" hidden>
+            <input class="input" id="share-url" type="text" readonly value="{{ page_url }}" aria-label="{{ _('Link to this page') }}" onfocus="this.select()">
+            <button class="btn-stamp" id="copy-btn" type="button" hidden>{{ _('Copy link') }}</button>
+            <button class="btn-line sh-icon" id="share-btn" type="button" aria-label="{{ _('Share') }}" title="{{ _('Share') }}" hidden>
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg>
             </button>
-            <a class="btn-line sh-icon" href="{{ card_url }}" download="alexandria-book-{{ book.id }}.png" aria-label="Download card" title="Download card">
+            <a class="btn-line sh-icon" href="{{ card_url }}" download="alexandria-book-{{ book.id }}.png" aria-label="{{ _('Download card') }}" title="{{ _('Download card') }}">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>
             </a>
         </div>
@@ -66,10 +66,10 @@
 </article>
 
 <section class="sec" aria-labelledby="preview-title">
-    <div class="sec-head"><h2 id="preview-title">The share card</h2><span class="aside">1200 × 630 PNG</span></div>
+    <div class="sec-head"><h2 id="preview-title">{{ _('The share card') }}</h2><span class="aside">{{ _('1200 × 630 PNG') }}</span></div>
     <figure class="sh-card">
-        <img src="{{ card_url }}" alt="Share card for {{ book.title }}: {{ description }}" width="1200" height="630" loading="lazy">
-        <figcaption>This is the image that appears when the link is shared.</figcaption>
+        <img src="{{ card_url }}" alt="{{ _('Share card for %(title)s', title=book.title) }}: {{ description }}" width="1200" height="630" loading="lazy">
+        <figcaption>{{ _('This is the image that appears when the link is shared.') }}</figcaption>
     </figure>
 </section>
 {% endblock %}
@@ -88,11 +88,11 @@
             function fallback() {
                 var box = document.getElementById('share-url');
                 box.focus(); box.select();
-                try { say(document.execCommand('copy') ? 'Link copied.' : 'Press Ctrl+C to copy the link.'); }
-                catch (e) { say('Press Ctrl+C to copy the link.'); }
+                try { say(document.execCommand('copy') ? {{ _('Link copied.')|tojson }} : {{ _('Press Ctrl+C to copy the link.')|tojson }}); }
+                catch (e) { say({{ _('Press Ctrl+C to copy the link.')|tojson }}); }
             }
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(url).then(function () { say('Link copied.'); }, fallback);
+                navigator.clipboard.writeText(url).then(function () { say({{ _('Link copied.')|tojson }}); }, fallback);
             } else { fallback(); }
         });
         if (navigator.share) {

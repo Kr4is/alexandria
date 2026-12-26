@@ -1,5 +1,6 @@
 import re
 
+from alexandria.i18n import language_name
 from alexandria.services.book_metrics import book_metrics, library_average_pages
 from alexandria.utils.covers import resolve_cover_fallback_url, resolve_cover_url
 from alexandria.utils.external_links import external_links
@@ -29,8 +30,7 @@ def register_template_filters(app):
     def language_display_filter(code):
         if not code:
             return ''
-        c = str(code).lower().split('-')[0]
-        return LANGUAGE_NAMES.get(c, str(code).upper())
+        return language_name(str(code), LANGUAGE_NAMES)
 
     @app.template_filter('cover_for')
     def cover_for_filter(book):

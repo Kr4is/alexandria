@@ -7,6 +7,7 @@ from flask import has_request_context, request
 import calendar as _calendar
 
 from alexandria.constants import BookStatus
+from alexandria.i18n import language_name
 from alexandria.models import Book
 from alexandria.services.calendar import book_events, density, start_date
 from alexandria.utils.languages import LANGUAGE_NAMES
@@ -196,7 +197,7 @@ def _avg(values: list[float]) -> Any:
 
 def _compute_languages(finished_books: list) -> list[tuple[str, int]]:
     counts = _count(
-        LANGUAGE_NAMES.get(b.language.lower().split('-')[0], b.language.upper())
+        language_name(b.language, LANGUAGE_NAMES)
         for b in finished_books if b.language
     )
     return _ranked(counts, len(counts))

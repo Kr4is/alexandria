@@ -133,6 +133,13 @@
   .nav a:hover, .nav button:hover { background: var(--color-d1); }
   .nav .add { background: var(--color-type); color: var(--color-slip); }
   .nav .add:hover { background: #000; }
+  .langs { display: flex; margin: 0; padding: 0; list-style: none; }
+  .langs a {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 44px;
+    font: 600 12px/1 var(--font-mono); text-decoration: none; text-underline-offset: 5px;
+  }
+  .langs a:hover { background: var(--color-d1); }
+  .langs a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
   .who { font-family: var(--font-mono); font-size: 13px; display: flex; align-items: center; gap: 8px; }
   .who::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--color-type); }
 
@@ -454,14 +461,22 @@
   .drawer.third { grid-column: span 6; }
   .drawer.third:last-child { grid-column: span 12; }
 }
+@media (max-width: 1100px) {
+  /* The menu drops under the logo and the languages in one piece, never word by word. */
+  .top .wrap { gap: 0 8px; padding-top: 6px; padding-bottom: 6px; }
+  .nav { margin-left: 0; width: 100%; order: 3; }
+  .langs { margin-left: auto; }
+  .langs a { min-width: 40px; }
+}
 @media (max-width: 860px) {
+  .nav .long { display: none; }
   .pockets { grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 640px) {
-  .top .wrap { gap: 8px; padding-top: 6px; padding-bottom: 6px; }
-  .nav { margin-left: 0; width: 100%; gap: 2px; flex-wrap: wrap; }
-  .nav a, .nav button { padding: 0 7px; font-size: 12.5px; letter-spacing: .02em; white-space: nowrap; }
-  .nav .long { display: none; }
+  .top .wrap { gap: 8px; }
+  .nav { gap: 0; justify-content: space-between; }
+  /* Tight enough for the menu to stay on one row in the three languages. */
+  .nav a, .nav button { padding: 0 4px; font-size: 12px; font-stretch: 75%; letter-spacing: 0; white-space: nowrap; }
   .who { margin-left: auto; }
   .legend { gap: 6px 14px; font-size: 12px; }
   .dater { grid-template-columns: .9fr 1.35fr 1.9fr; }
@@ -498,3 +513,7 @@
   .pocket.held .card, .rec:hover { transform: none; }
 }
 
+@media (max-width: 380px) {
+  .langs a { min-width: 34px; }
+  .nav a, .nav button { padding: 0 2px; font-size: 11.5px; }
+}

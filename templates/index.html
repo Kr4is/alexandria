@@ -1,17 +1,16 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import cover, stamp, rec, dater, legend, STATUS_LABELS with context %}
+{% from '_macros.html' import cover, stamp, rec, dater, legend with context %}
 
 {% set auth = current_user.is_authenticated %}
-{% set FORMATS = {'paper': 'Paper', 'ebook': 'Ebook', 'audiobook': 'Audiobook'} %}
 {% set STATUS_ORDER = ['reading', 'finished', 'tbr', 'paused', 'dnf', 'past'] %}
 
-{% block description %}One reader's library: {{ counts.all }} {{ 'book' if counts.all == 1 else 'books' }} on file, {{ counts.reading }} out now and {{ counts.finished }} finished.{% endblock %}
+{% block description %}{{ _("One reader's library: %(all)s on file, %(reading)s out now and %(finished)s finished.", all=ngettext('%(num)s book', '%(num)s books', counts.all), reading=counts.reading, finished=counts.finished) }}{% endblock %}
 
-{% block title %}Collection · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Collection') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {#- ── Macros ─────────────────────────────────────────────────────────── -#}
 
-{% macro d(dt) %}{{ dt.strftime('%d %b %Y')|upper }}{% endmacro %}
+{% macro d(dt) %}{{ dt|stampdate }}{% endmacro %}
 
 {% macro status_post(book, status, label) %}
 <form action="{{ url_for('books.set_status', book_id=book.id) }}" method="POST" class="js-submit-loading">
@@ -28,45 +27,45 @@
 <div class="ix-rec{{ ' row' if layout == 'row' }}{{ ' ix-late' if late }}" data-record>
     {{ rec(book, layout=layout, show_status=show_status) }}
     <button type="button" class="ix-pull" data-hold aria-expanded="false" aria-controls="{{ did }}">
-        <span aria-hidden="true">+</span><span class="sr-only">Pull the record for {{ book.title }}</span>
+        <span aria-hidden="true">+</span><span class="sr-only">{{ _('Pull the record for %(title)s', title=book.title) }}</span>
     </button>
     <div class="fold" id="{{ did }}"><div><div class="ix-detail">
         <dl class="ledger">
             {% if book.status in ('tbr', 'past') %}
-            <dt>Added</dt><dd>{{ d(book.date_added) }}</dd>
+            <dt>{{ _('Added') }}</dt><dd>{{ d(book.date_added) }}</dd>
             {% elif book.date_started %}
-            <dt>Started</dt><dd>{{ d(book.date_started) }}</dd>
+            <dt>{{ _('Started') }}</dt><dd>{{ d(book.date_started) }}</dd>
             {% endif %}
             {% if book.status == 'finished' and book.date_finished %}
-            <dt>Finished</dt><dd>{{ d(book.date_finished) }}</dd>
+            <dt>{{ _('Finished') }}</dt><dd>{{ d(book.date_finished) }}</dd>
             {% endif %}
             {% if book.status in ('paused', 'dnf') and book.current_page and book.page_count %}
-            <dt>{{ 'Paused at' if book.status == 'paused' else 'Stopped at' }}</dt><dd>p. {{ book.current_page }} of {{ book.page_count }}</dd>
+            <dt>{{ _('Paused at') if book.status == 'paused' else _('Stopped at') }}</dt><dd>{{ _('p. %(page)s of %(total)s', page=book.current_page, total=book.page_count) }}</dd>
             {% endif %}
-            <dt>Pages</dt><dd>{{ book.page_count or 'Not recorded' }}</dd>
-            {% if book.format %}<dt>Format</dt><dd>{{ FORMATS.get(book.format, book.format) }}</dd>{% endif %}
+            <dt>{{ _('Pages') }}</dt><dd>{{ book.page_count or _('Not recorded') }}</dd>
+            {% if book.format %}<dt>{{ _('Format') }}</dt><dd>{{ format_label(book.format) }}</dd>{% endif %}
         </dl>
         {% if auth and book.personal_notes %}
-        <p class="private-note"><span class="private">Private note · owner only</span>{{ book.personal_notes|truncate(220) }}</p>
+        <p class="private-note"><span class="private">{{ _('Private note · owner only') }}</span>{{ book.personal_notes|truncate(220) }}</p>
         {% endif %}
         {% if auth %}
         <div class="ix-acts">
             {% if book.status == 'tbr' %}
-            {{ status_post(book, 'reading', 'Start reading') }}
+            {{ status_post(book, 'reading', _('Start reading')) }}
             {% elif book.status == 'paused' %}
-            {{ status_post(book, 'reading', 'Resume') }}
-            {{ status_post(book, 'dnf', 'Return unread') }}
+            {{ status_post(book, 'reading', _('Resume')) }}
+            {{ status_post(book, 'dnf', _('Return unread')) }}
             {% elif book.status == 'dnf' %}
-            {{ status_post(book, 'reading', 'Resume') }}
+            {{ status_post(book, 'reading', _('Resume')) }}
             {% elif book.status == 'past' %}
-            {{ status_post(book, 'reading', 'Read again') }}
+            {{ status_post(book, 'reading', _('Read again')) }}
             {% elif book.status == 'reading' %}
             <button type="button" class="btn-line" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">Stamp finished</button>
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Stamp finished') }}</button>
             {% endif %}
-            <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">Edit record</a>
+            <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">{{ _('Edit record') }}</a>
             <button type="button" class="btn-line" data-confirm="delete"
-                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">Withdraw</button>
+                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Withdraw') }}</button>
         </div>
         {% endif %}
     </div></div></div>
@@ -84,16 +83,16 @@
 {% if pages > 1 %}
 {% set ns = namespace(last=0) %}
 <nav class="ix-pager" aria-label="{{ label }}">
-    {% if page > 1 %}<a href="{{ url_for('main.index', page=page - 1, **args) }}" rel="prev">&larr; Previous</a>{% endif %}
+    {% if page > 1 %}<a href="{{ url_for('main.index', page=page - 1, **args) }}" rel="prev">&larr; {{ _('Previous') }}</a>{% endif %}
     {% for p in range(1, pages + 1) %}
     {% if p == 1 or p == pages or (p - page)|abs <= 2 %}
     {% if p - ns.last > 1 %}<span class="gap" aria-hidden="true">&hellip;</span>{% endif %}
     {% if p == page %}<span class="cur" aria-current="page">{{ p }}</span>
-    {% else %}<a href="{{ url_for('main.index', page=p, **args) }}" aria-label="Page {{ p }}">{{ p }}</a>{% endif %}
+    {% else %}<a href="{{ url_for('main.index', page=p, **args) }}" aria-label="{{ _('Page %(n)s', n=p) }}">{{ p }}</a>{% endif %}
     {% set ns.last = p %}
     {% endif %}
     {% endfor %}
-    {% if page < pages %}<a href="{{ url_for('main.index', page=page + 1, **args) }}" rel="next">Next &rarr;</a>{% endif %}
+    {% if page < pages %}<a href="{{ url_for('main.index', page=page + 1, **args) }}" rel="next">{{ _('Next') }} &rarr;</a>{% endif %}
 </nav>
 {% endif %}
 {% endmacro %}
@@ -115,15 +114,15 @@
             </a>
             <div class="ix-min">
                 <h3 id="{{ tid }}"><a class="ix-title" href="{{ url_for('main.book_detail', book_id=book.id) }}">{{ book.title }}</a></h3>
-                <p class="by">{{ book.authors or 'Author not recorded' }}</p>
-                {% set meta = [FORMATS.get(book.format) if book.format else None, book.published_year]|select|list %}
+                <p class="by">{{ book.authors or _('Author not recorded') }}</p>
+                {% set meta = [format_label(book.format) if book.format else None, book.published_year]|select|list %}
                 {% if meta %}<p class="meta">{{ meta|join(' · ') }}</p>{% endif %}
                 {% set cats = book.categories|categories_list %}
                 {% set shelves = book.shelves|categories_list %}
                 {% if cats or shelves %}
-                <ul class="ix-chips" aria-label="Filed under">
+                <ul class="ix-chips" aria-label="{{ _('Filed under') }}">
                     {% for cat in cats %}<li><a href="{{ url_for('main.index', category=cat) }}">{{ cat }}</a></li>{% endfor %}
-                    {% for sh in shelves %}<li><a class="sh" href="{{ url_for('books.shelf', name=sh) }}">Shelf · {{ sh }}</a></li>{% endfor %}
+                    {% for sh in shelves %}<li><a class="sh" href="{{ url_for('books.shelf', name=sh) }}">{{ _('Shelf') }} · {{ sh }}</a></li>{% endfor %}
                 </ul>
                 {% endif %}
             </div>
@@ -132,14 +131,14 @@
         {% if pc %}
         <div class="page-big">
             <span class="now" aria-hidden="true">{{ cp }}</span>
-            <span class="of">page {{ cp }} of {{ pc }}{% if pc > cp %} · {{ pc - cp }} to go{% endif %}</span>
+            <span class="of">{{ _('page %(page)s of %(total)s', page=cp, total=pc) }}{% if pc > cp %} · {{ _('%(n)s to go', n=pc - cp) }}{% endif %}</span>
         </div>
-        <div class="ruler"{% if has_progress %} role="progressbar" aria-label="Progress in {{ book.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="page {{ cp }} of {{ pc }}"{% else %} aria-hidden="true"{% endif %}>
+        <div class="ruler"{% if has_progress %} role="progressbar" aria-label="{{ _('Progress in %(title)s', title=book.title) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="{{ _('page %(page)s of %(total)s', page=cp, total=pc) }}"{% else %} aria-hidden="true"{% endif %}>
             <div class="fill" style="width: {{ pct }}%"></div>
             <span class="pct">{{ pct }}%</span>
         </div>
         {% else %}
-        <p class="ix-nopages">Page count not recorded</p>
+        <p class="ix-nopages">{{ _('Page count not recorded') }}</p>
         {% endif %}
 
         <div class="slip">
@@ -147,61 +146,61 @@
             {% if auth %}
             <form class="log js-submit-loading" action="{{ url_for('books.set_progress', book_id=book.id) }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label class="label" for="pg-{{ book.id }}">Log a page · stamps {{ d(now) }}</label>
+                <label class="label" for="pg-{{ book.id }}">{{ _('Log a page · stamps %(date)s', date=now|stampdate) }}</label>
                 <div class="log-row">
                     <div class="stepper">
-                        <button type="button" data-step="-1" aria-label="One page back">&minus;</button>
+                        <button type="button" data-step="-1" aria-label="{{ _('One page back') }}">&minus;</button>
                         <input id="pg-{{ book.id }}" type="number" name="current_page" inputmode="numeric" min="0"{% if pc %} max="{{ pc }}"{% endif %} value="{{ cp }}" required>
-                        <button type="button" data-step="1" aria-label="One page forward">+</button>
-                        <button type="button" data-step="10" aria-label="Ten pages forward" class="ix-ten">+10</button>
+                        <button type="button" data-step="1" aria-label="{{ _('One page forward') }}">+</button>
+                        <button type="button" data-step="10" aria-label="{{ _('Ten pages forward') }}" class="ix-ten">+10</button>
                     </div>
-                    <button class="btn-stamp ix-grow" type="submit">Stamp page</button>
+                    <button class="btn-stamp ix-grow" type="submit">{{ _('Stamp page') }}</button>
                 </div>
             </form>
             {% else %}
             <dl class="ledger log">
-                <dt>Out since</dt><dd>{{ d(started) }}</dd>
-                <dt>Days out</dt><dd>{{ days }}</dd>
-                {% if pc %}<dt>Left</dt><dd>{{ pc - cp if pc > cp else 0 }} pages</dd>{% endif %}
+                <dt>{{ _('Out since') }}</dt><dd>{{ d(started) }}</dd>
+                <dt>{{ _('Days out') }}</dt><dd>{{ days }}</dd>
+                {% if pc %}<dt>{{ _('Left') }}</dt><dd>{{ _('%(n)s pages', n=pc - cp if pc > cp else 0) }}</dd>{% endif %}
             </dl>
             {% endif %}
         </div>
 
         <div class="ix-card-acts">
             <button type="button" class="btn-line ix-hold" data-hold aria-expanded="false" aria-controls="{{ tid }}-d">
-                <span class="pull">Pull card</span><span class="ret">Return card</span>
+                <span class="pull">{{ _('Pull card') }}</span><span class="ret">{{ _('Return card') }}</span>
             </button>
             {% if auth %}
             <button type="button" class="btn-line" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">Finish · stamp red</button>
-            {{ status_post(book, 'paused', 'Pause') }}
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Finish · stamp red') }}</button>
+            {{ status_post(book, 'paused', _('Pause')) }}
             {% endif %}
         </div>
 
         <div class="fold" id="{{ tid }}-d"><div><div class="detail">
             <dl class="ledger">
-                <dt>Started</dt><dd>{{ d(started) }}</dd>
-                <dt>Days out</dt><dd>{{ days }}</dd>
+                <dt>{{ _('Started') }}</dt><dd>{{ d(started) }}</dd>
+                <dt>{{ _('Days out') }}</dt><dd>{{ days }}</dd>
                 {% if has_progress and days > 0 %}
                 {% set pace = cp / days %}
-                <dt>Pace</dt><dd>{{ '%.1f'|format(pace) }} pages a day</dd>
-                {% if pc > cp %}<dt>Left</dt><dd>{{ pc - cp }} pages · about {{ ((pc - cp) / pace)|round|int }} days at this pace</dd>{% endif %}
+                <dt>{{ _('Pace') }}</dt><dd>{{ _('%(n)s pages a day', n=pace|round(1)|dec(1)) }}</dd>
+                {% if pc > cp %}<dt>{{ _('Left') }}</dt><dd>{{ _('%(pages)s pages · about %(days)s days at this pace', pages=pc - cp, days=((pc - cp) / pace)|round|int) }}</dd>{% endif %}
                 {% endif %}
-                {% if book.format %}<dt>Format</dt><dd>{{ FORMATS.get(book.format, book.format) }}</dd>{% endif %}
+                {% if book.format %}<dt>{{ _('Format') }}</dt><dd>{{ format_label(book.format) }}</dd>{% endif %}
             </dl>
             {% if auth and book.personal_notes %}
-            <p class="private-note"><span class="private">Private note · owner only</span>{{ book.personal_notes|truncate(280) }}</p>
+            <p class="private-note"><span class="private">{{ _('Private note · owner only') }}</span>{{ book.personal_notes|truncate(280) }}</p>
             {% endif %}
             {% if auth %}
             <div class="ix-acts row">
-                <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">Edit record</a>
+                <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">{{ _('Edit record') }}</a>
                 <button type="button" class="btn-line" data-confirm="delete"
-                    data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">Withdraw</button>
+                    data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Withdraw') }}</button>
             </div>
             {% endif %}
         </div></div></div>
     </div>
-    <div class="pocket-sleeve" aria-hidden="true"><span>{{ config['APP_NAME'] }}</span><span>Book pocket · {{ '%02d'|format(n) }}</span></div>
+    <div class="pocket-sleeve" aria-hidden="true"><span>{{ config['APP_NAME'] }}</span><span>{{ _('Book pocket') }} · {{ '%02d'|format(n) }}</span></div>
 </article>
 {% endmacro %}
 
@@ -215,17 +214,17 @@
 <section class="ix-hero" aria-labelledby="ix-h1">
     <div class="ix-hero-head">
         <div>
-            <p class="kicker m-0">The roll · circulation record</p>
+            <p class="kicker m-0">{{ _('The roll · circulation record') }}</p>
             {% if auth %}
-            <h1 id="ix-h1" class="sr-only">Today, {{ now.strftime('%d %B %Y') }}</h1>
+            <h1 id="ix-h1" class="sr-only">{{ _('Today, %(date)s', date=now|longdate) }}</h1>
             {% else %}
-            <h1 id="ix-h1" class="sr-only">{{ config['APP_NAME'] }}: the collection</h1>
+            <h1 id="ix-h1" class="sr-only">{{ config['APP_NAME'] }}: {{ _('the collection') }}</h1>
             {% endif %}
         </div>
         {% if auth %}
-        <p>Today's date on the dater. Every page you log and every book you start or finish below is stamped with it.</p>
+        <p>{{ _("Today's date on the dater. Every page you log and every book you start or finish below is stamped with it.") }}</p>
         {% else %}
-        <p>One reader's library, kept as a circulation record: {{ counts.all }} {{ 'book' if counts.all == 1 else 'books' }} on file{% if counts.reading %}, {{ counts.reading }} out now{% endif %}.</p>
+        <p>{{ _("One reader's library, kept as a circulation record: %(all)s on file, %(reading)s out now.", all=ngettext('%(num)s book', '%(num)s books', counts.all), reading=counts.reading) }}</p>
         {% endif %}
     </div>
     {{ dater(now) }}
@@ -234,20 +233,20 @@
 
 {% if counts.all == 0 %}
 <section class="sec" aria-labelledby="ix-empty-h">
-    <div class="sec-head"><h2 id="ix-empty-h">The drawers</h2></div>
+    <div class="sec-head"><h2 id="ix-empty-h">{{ _('The drawers') }}</h2></div>
     <div class="ix-empty">
-        <p class="display">The shelves are bare.</p>
-        <p class="mono">Every library starts with one book.</p>
-        {% if auth %}<a href="{{ url_for('books.search') }}" class="btn-stamp">Add your first book</a>{% endif %}
+        <p class="display">{{ _('The shelves are bare.') }}</p>
+        <p class="mono">{{ _('Every library starts with one book.') }}</p>
+        {% if auth %}<a href="{{ url_for('books.search') }}" class="btn-stamp">{{ _('Add your first book') }}</a>{% endif %}
     </div>
 </section>
 {% else %}
 <!-- out now: every book being read -->
 <section class="sec" aria-labelledby="ix-out-h">
     <div class="sec-head">
-        <h2 id="ix-out-h">Out now</h2>
-        <span class="count">{{ reading|length }} {{ 'book' if reading|length == 1 else 'books' }} reading</span>
-        {% if reading %}<span class="aside">Pull a card to hold its record · Esc to return it</span>{% endif %}
+        <h2 id="ix-out-h">{{ _('Out now') }}</h2>
+        <span class="count">{{ ngettext('%(num)s book', '%(num)s books', reading|length) }}</span>
+        {% if reading %}<span class="aside">{{ _('Pull a card to hold its record · Esc to return it') }}</span>{% endif %}
     </div>
     {% if reading %}
     <div class="pockets">
@@ -255,12 +254,12 @@
     </div>
     {% else %}
     <div class="ix-empty">
-        <p class="display">Nothing is out right now.</p>
+        <p class="display">{{ _('Nothing is out right now.') }}</p>
         {% if auth %}
-        <p class="mono">Start one from the to-read drawer, or add a new book.</p>
-        <a href="{{ url_for('books.search') }}" class="btn-stamp">Find a book to start</a>
+        <p class="mono">{{ _('Start one from the to-read drawer, or add a new book.') }}</p>
+        <a href="{{ url_for('books.search') }}" class="btn-stamp">{{ _('Find a book to start') }}</a>
         {% elif tbr %}
-        <p class="mono">{{ tbr|length }} {{ 'book waits' if tbr|length == 1 else 'books wait' }} in the to-read drawer below.</p>
+        <p class="mono">{{ ngettext('%(num)s book waits in the to-read drawer below.', '%(num)s books wait in the to-read drawer below.', tbr|length) }}</p>
         {% endif %}
     </div>
     {% endif %}
@@ -273,76 +272,76 @@
 <section class="sec" aria-labelledby="ix-drawers-h">
     <div class="sec-head">
         {% if filtered %}
-        <h1 id="ix-drawers-h">Results</h1>
-        <span class="count">{{ pagination.total }} {{ 'book' if pagination.total == 1 else 'books' }}{% if q %} for “{{ q }}”{% endif %}</span>
+        <h1 id="ix-drawers-h">{{ _('Results') }}</h1>
+        <span class="count">{{ ngettext('%(num)s book', '%(num)s books', pagination.total) }}{% if q %} · “{{ q }}”{% endif %}</span>
         {% elif page > 1 %}
-        <h1 id="ix-drawers-h">Finished</h1>
-        <span class="count">page {{ page }} of {{ finished_pages }} · {{ finished_total }} finished</span>
+        <h1 id="ix-drawers-h">{{ _('Finished') }}</h1>
+        <span class="count">{{ _('page %(page)s of %(total)s', page=page, total=finished_pages) }} · {{ finished_total }} {{ status_label('finished', finished_total)|lower }}</span>
         {% else %}
-        <h2 id="ix-drawers-h">The drawers</h2>
-        <span class="count">{{ counts.all }} {{ 'book' if counts.all == 1 else 'books' }}{% for s in STATUS_ORDER[1:] if counts[s] %} · {{ counts[s] }} {{ STATUS_LABELS[s]|lower }}{% endfor %}</span>
+        <h2 id="ix-drawers-h">{{ _('The drawers') }}</h2>
+        <span class="count">{{ ngettext('%(num)s book', '%(num)s books', counts.all) }}{% for s in STATUS_ORDER[1:] if counts[s] %} · {{ counts[s] }} {{ status_label(s, counts[s])|lower }}{% endfor %}</span>
         {% endif %}
     </div>
 
-    <nav class="ix-tabs" aria-label="Filter by status">
-        <a href="{{ url_for('main.index') }}" {% if not filtered %}aria-current="page"{% endif %}><span>All</span> <b>{{ counts.all }}</b></a>
+    <nav class="ix-tabs" aria-label="{{ _('Filter by status') }}">
+        <a href="{{ url_for('main.index') }}" {% if not filtered %}aria-current="page"{% endif %}><span>{{ _('All') }}</span> <b>{{ counts.all }}</b></a>
         {% for s in STATUS_ORDER %}
-        <a href="{{ url_for('main.index', status=s) }}" {% if status_filter == s %}aria-current="page"{% endif %}><i class="chip stock-{{ s }}" aria-hidden="true"></i><span>{{ STATUS_LABELS[s] }}</span> <b>{{ counts[s] }}</b></a>
+        <a href="{{ url_for('main.index', status=s) }}" {% if status_filter == s %}aria-current="page"{% endif %}><i class="chip stock-{{ s }}" aria-hidden="true"></i><span>{{ status_label(s, 2) }}</span> <b>{{ counts[s] }}</b></a>
         {% endfor %}
     </nav>
 
     {% set more_open = status_filter or category or author or year or rating %}
-    <form method="GET" action="{{ url_for('main.index') }}" class="ix-find" role="search" aria-label="Search the collection">
+    <form method="GET" action="{{ url_for('main.index') }}" class="ix-find" role="search" aria-label="{{ _('Search the collection') }}">
         <div class="ix-find-row">
             <div class="field ix-q">
-                <label for="q">Title or author</label>
-                <input class="input" type="search" id="q" name="q" value="{{ q }}" placeholder="Borges, Dune…">
+                <label for="q">{{ _('Title or author') }}</label>
+                <input class="input" type="search" id="q" name="q" value="{{ q }}" placeholder="{{ _('Borges, Dune…') }}">
             </div>
             <div class="field ix-sort">
-                <label for="sort">Sort by</label>
+                <label for="sort">{{ _('Sort by') }}</label>
                 <select class="input" id="sort" name="sort">
-                    {% for key, label in sort_options.items() %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    {% for key, label in sort_options.items() %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ _(label) }}</option>{% endfor %}
                 </select>
             </div>
             <div class="ix-find-go">
-                <button type="submit" class="btn-stamp">Search</button>
-                {% if filtered %}<a href="{{ url_for('main.index') }}" class="btn-line">Clear</a>{% endif %}
+                <button type="submit" class="btn-stamp">{{ _('Search') }}</button>
+                {% if filtered %}<a href="{{ url_for('main.index') }}" class="btn-line">{{ _('Clear') }}</a>{% endif %}
             </div>
         </div>
         <details class="ix-more" {% if more_open %}open{% endif %}>
-            <summary>More filters</summary>
+            <summary>{{ _('More filters') }}</summary>
             <div class="ix-more-grid">
                 <div class="field">
-                    <label for="status">Status</label>
+                    <label for="status">{{ _('Status') }}</label>
                     <select class="input" id="status" name="status">
-                        <option value="">All statuses</option>
-                        {% for s in STATUS_ORDER %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ STATUS_LABELS[s] }}</option>{% endfor %}
+                        <option value="">{{ _('All statuses') }}</option>
+                        {% for s in STATUS_ORDER %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ status_label(s, 2) }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="field">
-                    <label for="category">Category</label>
+                    <label for="category">{{ _('Category') }}</label>
                     <select class="input" id="category" name="category">
-                        <option value="">Any category</option>
+                        <option value="">{{ _('Any category') }}</option>
                         {% for c in options.categories %}<option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="field">
-                    <label for="author">Author</label>
-                    <input class="input" type="text" id="author" name="author" value="{{ author }}" list="authors-list" placeholder="Any author">
+                    <label for="author">{{ _('Author') }}</label>
+                    <input class="input" type="text" id="author" name="author" value="{{ author }}" list="authors-list" placeholder="{{ _('Any author') }}">
                     <datalist id="authors-list">{% for a in options.authors %}<option value="{{ a }}">{% endfor %}</datalist>
                 </div>
                 <div class="field">
-                    <label for="year">Year finished</label>
+                    <label for="year">{{ _('Year finished') }}</label>
                     <select class="input" id="year" name="year">
-                        <option value="">Any year</option>
+                        <option value="">{{ _('Any year') }}</option>
                         {% for y in options.years %}<option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="field">
-                    <label for="rating">Rating</label>
+                    <label for="rating">{{ _('Rating') }}</label>
                     <select class="input" id="rating" name="rating">
-                        <option value="">Any rating</option>
-                        {% for r in [3, 4, 4.5] %}<option value="{{ r }}" {% if rating == r %}selected{% endif %}>{{ '%g'|format(r) }} / 5 and up</option>{% endfor %}
+                        <option value="">{{ _('Any rating') }}</option>
+                        {% for r in [3, 4, 4.5] %}<option value="{{ r }}" {% if rating == r %}selected{% endif %}>{{ _('%(n)s / 5 and up', n=r|dec) }}</option>{% endfor %}
                     </select>
                 </div>
             </div>
@@ -352,17 +351,17 @@
     {% if filtered %}
     {% if books %}
     <section class="drawer plain" aria-labelledby="ix-dr-res">
-        <h3 class="drawer-tab" id="ix-dr-res">Pulled <span class="n" aria-label="{{ pagination.total }} books">{{ pagination.total }}</span></h3>
+        <h3 class="drawer-tab" id="ix-dr-res">{{ _('Pulled') }} <span class="n" aria-label="{{ ngettext('%(num)s book', '%(num)s books', pagination.total) }}">{{ pagination.total }}</span></h3>
         <div class="drawer-body grid6 ix-body">
             {% for book in books %}{{ filed(book, show_status=true) }}{% endfor %}
         </div>
     </section>
-    {{ pager(pagination.page, pagination.pages, qargs, 'Search results pages') }}
+    {{ pager(pagination.page, pagination.pages, qargs, _('Search results pages')) }}
     {% else %}
     <div class="ix-empty">
-        <p class="display">No card matches.</p>
-        <p class="mono">No book matches these filters.</p>
-        <a href="{{ url_for('main.index') }}" class="btn-line">Clear filters</a>
+        <p class="display">{{ _('No card matches.') }}</p>
+        <p class="mono">{{ _('No book matches these filters.') }}</p>
+        <a href="{{ url_for('main.index') }}" class="btn-line">{{ _('Clear filters') }}</a>
     </div>
     {% endif %}
 
@@ -371,41 +370,41 @@
     <div class="drawers ix-drawers">
         {% if finished_by_year %}
         <section class="drawer finished" aria-labelledby="ix-dr-finished">
-            <h3 class="drawer-tab" id="ix-dr-finished">Finished <span class="n" aria-label="{{ finished_total }} books">{{ finished_total }}</span></h3>
+            <h3 class="drawer-tab" id="ix-dr-finished">{{ status_label('finished', 2) }} <span class="n" aria-label="{{ ngettext('%(num)s book', '%(num)s books', finished_total) }}">{{ finished_total }}</span></h3>
             <div class="drawer-body grid6 ix-body">
                 {% set seen = namespace(n=0) %}
                 {% for year_key, year_books in finished_by_year %}
-                <h4 class="ix-year-rule{{ ' ix-late' if page == 1 and seen.n >= PHONE_CARDS }}">{{ 'Finished in ' ~ year_key if year_key else 'Finished, undated' }} <span>{{ year_books|length }}</span></h4>
+                <h4 class="ix-year-rule{{ ' ix-late' if page == 1 and seen.n >= PHONE_CARDS }}">{{ _('Finished in %(year)s', year=year_key) if year_key else _('Finished, undated') }} <span>{{ year_books|length }}</span></h4>
                 {% for book in year_books %}{{ filed(book, late=page == 1 and seen.n >= PHONE_CARDS) }}{% set seen.n = seen.n + 1 %}{% endfor %}
                 {% endfor %}
             </div>
             {% if page == 1 and finished_total > PHONE_CARDS %}
-            {{ phone_more('finished', 'All ' ~ finished_total ~ ' finished books') }}
+            {{ phone_more('finished', _('All %(n)s finished books', n=finished_total)) }}
             {% endif %}
-            <div{% if page == 1 %} class="ix-late"{% endif %}>{{ pager(page, finished_pages, {}, 'Finished books pages') }}</div>
+            <div{% if page == 1 %} class="ix-late"{% endif %}>{{ pager(page, finished_pages, {}, _('Finished books pages')) }}</div>
         </section>
         {% endif %}
 
         {% for key, books_in in thirds %}
         <section class="drawer {{ key }} ix-span-{{ thirds|length }}" aria-labelledby="ix-dr-{{ key }}">
-            <h3 class="drawer-tab" id="ix-dr-{{ key }}">{{ STATUS_LABELS[key] }} <span class="n" aria-label="{{ books_in|length }} books">{{ books_in|length }}</span></h3>
+            <h3 class="drawer-tab" id="ix-dr-{{ key }}">{{ status_label(key, 2) }} <span class="n" aria-label="{{ ngettext('%(num)s book', '%(num)s books', books_in|length) }}">{{ books_in|length }}</span></h3>
             <div class="drawer-body ix-body ix-rows">
                 {% for book in books_in %}{{ filed(book, layout='row', late=loop.index > PHONE_ROWS) }}{% endfor %}
             </div>
             {% if books_in|length > PHONE_ROWS %}
-            {{ phone_more(key, 'All ' ~ books_in|length ~ ' in this drawer') }}
+            {{ phone_more(key, _('All %(n)s in this drawer', n=books_in|length)) }}
             {% endif %}
         </section>
         {% endfor %}
 
         {% if past and page == 1 %}
         <section class="drawer past" aria-labelledby="ix-dr-past">
-            <h3 class="drawer-tab" id="ix-dr-past">Read before <span class="n" aria-label="{{ counts.past }} books">{{ counts.past }}</span></h3>
+            <h3 class="drawer-tab" id="ix-dr-past">{{ status_label('past', 2) }} <span class="n" aria-label="{{ ngettext('%(num)s book', '%(num)s books', counts.past) }}">{{ counts.past }}</span></h3>
             <div class="drawer-body grid6 ix-body">
                 {% for book in past %}{{ filed(book) }}{% endfor %}
             </div>
             {% if counts.past > past|length %}
-            <div class="drawer-foot"><a href="{{ url_for('main.index', status='past') }}">All {{ counts.past }} books read before &rarr;</a></div>
+            <div class="drawer-foot"><a href="{{ url_for('main.index', status='past') }}">{{ _('All %(n)s books read before', n=counts.past) }} &rarr;</a></div>
             {% endif %}
         </section>
         {% endif %}
@@ -418,29 +417,29 @@
 <!-- a glimpse of this year -->
 <section class="sec" aria-labelledby="ix-year-h">
     <div class="sec-head">
-        <h2 id="ix-year-h">{{ this_year.year }} on the roll</h2>
+        <h2 id="ix-year-h">{{ _('%(year)s on the roll', year=this_year.year) }}</h2>
         <span class="aside ix-year-links">
-            <a class="btn-line" href="{{ url_for('main.stats') }}">Full stats</a>
-            <a class="btn-line" href="{{ url_for('main.calendar') }}">Calendar</a>
+            <a class="btn-line" href="{{ url_for('main.stats') }}">{{ _('Full stats') }}</a>
+            <a class="btn-line" href="{{ url_for('main.calendar') }}">{{ _('Calendar') }}</a>
         </span>
     </div>
     <div class="ix-year">
         <div class="tally">
-            <div><b class="ink-finished">{{ this_year.books }}</b><span>Finished in {{ this_year.year }}</span></div>
-            <div><b>{{ '{:,}'.format(this_year.pages) }}</b><span>Pages finished</span></div>
-            <div><b>{{ '%g'|format(this_year.avg_rating) if this_year.avg_rating else '—' }}</b><span>Average rating{% if this_year.avg_rating %} / 5{% endif %}</span></div>
-            <div><b>{{ counts.all }}</b><span>Books on file</span></div>
+            <div><b class="ink-finished">{{ this_year.books }}</b><span>{{ _('Finished in %(year)s', year=this_year.year) }}</span></div>
+            <div><b>{{ this_year.pages|num }}</b><span>{{ _('Pages finished') }}</span></div>
+            <div><b>{{ this_year.avg_rating|dec if this_year.avg_rating else '—' }}</b><span>{{ _('Average rating') }}{% if this_year.avg_rating %} / 5{% endif %}</span></div>
+            <div><b>{{ counts.all }}</b><span>{{ _('Books on file') }}</span></div>
         </div>
         <div class="ix-glimpse">
             {% if this_year.books %}
-            <p class="ix-say">{{ this_year.books }} {{ 'book' if this_year.books == 1 else 'books' }} stamped finished so far in {{ this_year.year }}, {{ '{:,}'.format(this_year.pages) }} pages in all.</p>
+            <p class="ix-say">{{ ngettext('%(num)s book stamped finished so far in %(year)s, %(pages)s pages in all.', '%(num)s books stamped finished so far in %(year)s, %(pages)s pages in all.', this_year.books, year=this_year.year, pages=this_year.pages|num) }}</p>
             {% else %}
-            <p class="ix-say">No books finished yet this year.</p>
+            <p class="ix-say">{{ _('No books finished yet this year.') }}</p>
             {% endif %}
             {% if counts.all %}
             {% set parts = [] %}
-            {% for s in STATUS_ORDER if counts[s] %}{% set _ = parts.append(counts[s] ~ ' ' ~ STATUS_LABELS[s]|lower) %}{% endfor %}
-            <p class="label m-0">The collection by status</p>
+            {% for s in STATUS_ORDER if counts[s] %}{% set __ = parts.append(counts[s] ~ ' ' ~ status_label(s, counts[s])|lower) %}{% endfor %}
+            <p class="label m-0">{{ _('The collection by status') }}</p>
             <div class="segbar ix-seg" role="img" aria-label="{{ parts|join(', ') }}">
                 {% for s in STATUS_ORDER if counts[s] %}
                 <span class="stock-{{ s }}" style="flex: {{ counts[s] }}">{{ counts[s] }}</span>

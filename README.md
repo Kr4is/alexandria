@@ -37,6 +37,9 @@ extend.
   status changes and a one-click "finish" action.
 - **Calendar**: a month view of what you started and finished.
 
+- **English, Spanish and Galician**: the interface follows the browser's language,
+  with a switcher in the header. Book data stays as catalogued.
+
 **Metrics and sharing**
 
 - **Per-book metrics**: days reading, pages per day, progress percentage, your
@@ -192,6 +195,7 @@ cp .env.example .env
 | Variable | Description | Default |
 | :--- | :--- | :--- |
 | `APP_NAME` | The title of your library | `Alexandria` |
+| `DEFAULT_LOCALE` | Language (`en`, `es`, `gl`) for visitors whose browser asks for none of the three, and for shared links without `?lang=` | `en` |
 | `SECRET_KEY` | Security key for session encryption. Always change it in production | `default-key-for-dev` |
 | `LIBRARIAN_USERNAME` | Admin login username (the user is created or updated on startup) | `admin` |
 | `LIBRARIAN_PASSWORD` | Admin login password | `alexandria` |
@@ -267,6 +271,8 @@ alexandria/              Application package
   integrations/          Google Books client (with TTL cache)
   utils/                 Cover URL resolution, language names, text helpers
   filters.py             Jinja template filters
+  i18n.py                Language selection, translated labels, dates and numbers
+  translations/          es and gl catalogs (.po, compiled .mo)
 docs/                    ARCHITECTURE.md, API.md, DESIGN.md
 migrations/              Alembic environment and versions
 scripts/seed_demo.py     Demo library generator
@@ -275,7 +281,7 @@ templates/               Jinja2 templates
 tests/                   pytest suite
 .github/workflows/       CI and image publishing
 app.py                   Entry shim (gunicorn target `app:app`, `python app.py`)
-Makefile                 install, run, test, lint, cov, seed, docker
+Makefile                 install, run, test, lint, cov, seed, i18n, docker
 Dockerfile               Multi-stage build on python:3.13-slim
 docker-compose.yml       App plus optional Adminer
 docker-entrypoint.sh     Runs migrations, then gunicorn with one worker

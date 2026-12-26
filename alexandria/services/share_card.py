@@ -3,16 +3,19 @@
 import hashlib
 import io
 import json
+import math
 import random
 import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
+from flask_babel import gettext, ngettext
 from loguru import logger
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from alexandria.constants import BookStatus
+from alexandria.i18n import current_lang, dec, num, short_month, stamp_date
 from alexandria.models import Book
 from alexandria.services import cover_store
 from alexandria.services.covers import is_real_cover
@@ -38,15 +41,6 @@ INK_STARTED = '#5236a8'
 INK_FINISHED = '#d8232a'
 INK_RETURNED = '#141414'
 
-STATUS_LABELS = {
-    'reading': 'Reading now',
-    'finished': 'Finished',
-    'tbr': 'On the list',
-    'paused': 'Paused',
-    'dnf': 'Set aside',
-    'past': 'Read before',
-}
-
 COVER_TIMEOUT = (2, 4)
 COVER_MAX_BYTES = 5 * 1024 * 1024
 COVER_MAX_PIXELS = 25_000_000
@@ -59,8 +53,17 @@ def _utc(dt: datetime | None) -> datetime | None:
     return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
-def _num(value: float) -> str:
-    return f'{value:g}'
+def _status_label(status: str) -> str:
+    """How the card names a status: seen from outside, so not the words of the drawers."""
+    labels = {
+        'reading': lambda: gettext('Reading now'),
+        'finished': lambda: gettext('Finished'),
+        'tbr': lambda: gettext('On the list'),
+        'paused': lambda: gettext('Paused'),
+        'dnf': lambda: gettext('Set aside'),
+        'past': lambda: gettext('Read before'),
+    }
+    return labels[status]() if status in labels else gettext('On the shelf')
 
 
 def build_metrics(book, now: datetime | None = None) -> dict:
@@ -80,19 +83,20 @@ def build_metrics(book, now: datetime | None = None) -> dict:
 
     items = []
     if pages:
-        items.append((f'{pages:,}', 'Pages'))
+        items.append((num(pages), gettext('Pages')))
     if days:
-        items.append((str(days), 'Day reading' if days == 1 else 'Days reading'))
+        items.append((str(days), ngettext('Day reading', 'Days reading', days)))
     if per_day:
-        items.append((_num(per_day), 'Pages / day'))
+        items.append((dec(per_day), gettext('Pages / day')))
     if finished:
-        items.append((f'{finished.day} {finished:%b}', f'Finished {finished.year}'))
+        day = f'{finished.day} {short_month(finished).capitalize()}'
+        items.append((day, gettext('Finished %(year)s', year=finished.year)))
     if len(items) < 3 and book.published_year:
-        items.append((str(book.published_year), 'Published'))
+        items.append((str(book.published_year), gettext('Published')))
 
     return {
         'status': book.status,
-        'status_label': STATUS_LABELS.get(book.status, 'On the shelf'),
+        'status_label': _status_label(book.status),
         'my_rating': book.personal_rating,
         'public_rating': round(book.average_rating, 1) if book.average_rating else None,
         'pages': pages,
@@ -108,14 +112,14 @@ def describe(book, metrics: dict) -> str:
     """One-line summary used for og:description and alt text."""
     bits = [metrics['status_label']]
     if metrics['my_rating']:
-        bits.append(f'rated {_num(metrics["my_rating"])}/5')
+        bits.append(gettext('rated %(rating)s/5', rating=dec(metrics['my_rating'])))
     if metrics['pages']:
-        bits.append(f'{metrics["pages"]:,} pages')
+        bits.append(gettext('%(n)s pages', n=num(metrics['pages'])))
     if metrics['days']:
-        bits.append(f'{metrics["days"]} days')
+        bits.append(ngettext('%(num)s day', '%(num)s days', metrics['days']))
     if metrics['pages_per_day']:
-        bits.append(f'{_num(metrics["pages_per_day"])} pages/day')
-    lead = f'by {book.authors}. ' if book.authors else ''
+        bits.append(gettext('%(n)s pages/day', n=dec(metrics['pages_per_day'])))
+    lead = gettext('by %(author)s', author=book.authors) + '. ' if book.authors else ''
     return lead + ' · '.join(bits) + '.'
 
 
@@ -123,7 +127,7 @@ def card_etag(book, metrics: dict) -> str:
     """Hash of every input that changes the rendered card."""
     payload = json.dumps(
         [
-            CARD_VERSION, book.title, book.authors, metrics['status'],
+            CARD_VERSION, current_lang(), book.title, book.authors, metrics['status'],
             metrics['my_rating'], metrics['public_rating'], metrics['items'],
             book.cover_url, book.cover_fallback_url, book.id,
             metrics['started'].isoformat() if metrics['started'] else None,
@@ -235,7 +239,7 @@ def _frame(stock, tag, corner):
     draw.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=stock, outline=TYPE, width=6)
     band_bottom = 96
     draw.line((x0 + 3, band_bottom, x1 - 3, band_bottom), fill=TYPE, width=5)
-    end = _spaced(draw, (56, 47), 'CIRCULATION RECORD', _font('mono', 22, 700), TYPE, 4)
+    end = _spaced(draw, (56, 47), gettext('Circulation record').upper(), _font('mono', 22, 700), TYPE, 4)
     tag_font = _font('mono', 20, 700)
     tag_w = sum(draw.textlength(c, font=tag_font) + 3 for c in tag)
     draw.rectangle((end + 22, 40, end + 22 + tag_w + 24, 76), fill=SLIP, outline=TYPE, width=3)
@@ -257,7 +261,10 @@ def _figures(draw, items, left, right, top, bottom):
         if i:
             draw.line((left + i * col_w, top, left + i * col_w, bottom - 16), fill=TYPE, width=2)
         draw.text((cx, bottom - 52), value, font=_font('dater', size, 900), fill=TYPE, anchor='ls')
-        draw.text((cx, bottom - 22), label.upper(), font=_font('mono', 16, 600), fill=TYPE, anchor='ls')
+        small = 16
+        while small > 11 and draw.textlength(label.upper(), font=_font('mono', small, 600)) > col_w - 30:
+            small -= 1
+        draw.text((cx, bottom - 22), label.upper(), font=_font('mono', small, 600), fill=TYPE, anchor='ls')
 
 
 def _spaced(draw, xy, text, font, fill, spacing=3):
@@ -294,20 +301,35 @@ def _fit_title(draw, title, max_width, max_height, max_lines=3, clear=None):
     return font, lines
 
 
-def _stamp(card, center, event, date_text, ink, seed, angle=-4):
-    """A rubber stamp: double rule, event over date, uneven ink, slightly rotated."""
-    scale = 2  # drawn at 2x and reduced, so the edges stay smooth
-    ev_font = _font('mono', 22 * scale, 700)
-    dt_font = _font('dater', 54 * scale, 900)
+STAMP_SCALE = 2  # drawn at 2x and reduced, so the edges stay smooth
+STAMP_ANGLE = -4
+
+
+def _stamp_size(event, date_text):
+    """(width, height, width of the event line) of a stamp, at drawing scale."""
+    scale = STAMP_SCALE
     probe = ImageDraw.Draw(Image.new('L', (1, 1)))
-    ev_w = sum(probe.textlength(c, font=ev_font) + 4 * scale for c in event)
     if date_text:
-        dt_w = probe.textlength(date_text, font=dt_font)
+        ev_w = sum(probe.textlength(c, font=_font('mono', 22 * scale, 700)) + 4 * scale for c in event)
+        dt_w = probe.textlength(date_text, font=_font('dater', 54 * scale, 900))
     else:  # event only: it is set large, in the date face
         ev_w, dt_w = 0, probe.textlength(event, font=_font('dater', 52 * scale, 900))
-    pad = 24 * scale
-    w = round(max(ev_w, dt_w) + 2 * pad)
-    h = round(142 * scale) if date_text else round(86 * scale)
+    return round(max(ev_w, dt_w) + 48 * scale), (142 if date_text else 86) * scale, ev_w
+
+
+def _stamp_reach(event, date_text):
+    """Half the box the rotated stamp takes on the card, with a little air."""
+    w, h, _ = _stamp_size(event, date_text)
+    sin, cos = math.sin(math.radians(-STAMP_ANGLE)), math.cos(math.radians(STAMP_ANGLE))
+    return tuple(math.ceil(side / 2 / STAMP_SCALE) + 4 for side in (w * cos + h * sin, h * cos + w * sin))
+
+
+def _stamp(card, center, event, date_text, ink, seed):
+    """A rubber stamp: double rule, event over date, uneven ink, slightly rotated."""
+    scale = STAMP_SCALE
+    ev_font = _font('mono', 22 * scale, 700)
+    dt_font = _font('dater', 54 * scale, 900)
+    w, h, ev_w = _stamp_size(event, date_text)
     layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=14 * scale, outline=ink, width=6 * scale)
@@ -326,7 +348,7 @@ def _stamp(card, center, event, date_text, ink, seed, angle=-4):
         x, y, r = rng.randrange(w), rng.randrange(h), rng.choice((1, 1, 2, 3)) * scale
         sd.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice((0, 0, 90)))
     layer.putalpha(ImageChops.multiply(layer.getchannel('A'), specks).point(lambda v: round(v * 0.93)))
-    layer = layer.rotate(angle, resample=Image.BICUBIC, expand=True)
+    layer = layer.rotate(STAMP_ANGLE, resample=Image.BICUBIC, expand=True)
     layer = layer.resize((layer.width // scale, layer.height // scale), Image.LANCZOS)
     card.paste(layer, (round(center[0] - layer.width / 2), round(center[1] - layer.height / 2)), layer)
 
@@ -352,11 +374,11 @@ def _stamp_for(book, metrics):
     """Ink = event: started violet, finished red, returned black. None for to-read and paused."""
     status = metrics['status']
     if status == 'finished' and metrics['finished']:
-        return 'FINISHED', f'{metrics["finished"]:%d %b %Y}'.upper(), INK_FINISHED
+        return gettext('Finished').upper(), stamp_date(metrics['finished']), INK_FINISHED
     if status == 'reading' and metrics['started']:
-        return 'STARTED', f'{metrics["started"]:%d %b %Y}'.upper(), INK_STARTED
+        return gettext('Started').upper(), stamp_date(metrics['started']), INK_STARTED
     if status == 'dnf':
-        return 'RETURNED UNREAD', None, INK_RETURNED
+        return gettext('Returned unread').upper(), None, INK_RETURNED
     return None
 
 
@@ -394,8 +416,8 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     has_rating = bool(metrics['my_rating'] or metrics['public_rating'])
     budget = slip_top - 124 - (40 if book.authors else 0) - (62 if has_rating else 0) - 18
     stamp = _stamp_for(book, metrics)
-    # Half the stamp's box once rotated: the date stamp is compact, "RETURNED UNREAD" long and low.
-    stamp_hw, stamp_hh = (155, 85) if stamp and stamp[1] else (205, 60)
+    # Half the stamp's box once rotated: its width follows the words, which differ per language.
+    stamp_hw, stamp_hh = _stamp_reach(*stamp[:2]) if stamp else (0, 0)
     stamp_x, stamp_y = right + 5 - stamp_hw, slip_top - 36
     clear = (stamp_y - stamp_hh - 118, stamp_x - stamp_hw - left) if stamp else None
     title_font, lines = _fit_title(draw, book.title, width, budget, clear=clear)
@@ -418,24 +440,26 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     if mine or public:
         ry = y + 10
         if mine:
-            draw.text((left, ry + 46), _num(mine), font=_font('dater', 62, 900), fill=TYPE, anchor='ls')
-            vx = left + draw.textlength(_num(mine), font=_font('dater', 62, 900)) + 8
-            draw.text((vx, ry + 44), '/ 5   MY RATING', font=_font('mono', 20, 600), fill=TYPE, anchor='ls')
+            my_label = f"/ 5   {gettext('My rating').upper()}"
+            draw.text((left, ry + 46), dec(mine), font=_font('dater', 62, 900), fill=TYPE, anchor='ls')
+            vx = left + draw.textlength(dec(mine), font=_font('dater', 62, 900)) + 8
+            draw.text((vx, ry + 44), my_label, font=_font('mono', 20, 600), fill=TYPE, anchor='ls')
             if public:
-                vx += draw.textlength('/ 5   MY RATING', font=_font('mono', 20, 600)) + 28
-                label, label_font = f'PUBLIC {_num(public)}', _font('mono', 20, 400)
+                vx += draw.textlength(my_label, font=_font('mono', 20, 600)) + 28
+                label, label_font = f"{gettext('Public').upper()} {dec(public)}", _font('mono', 20, 400)
                 under_stamp = clear and ry + 46 - 118 > clear[0] \
                     and vx + draw.textlength(label, font=label_font) > left + clear[1]
                 if not under_stamp:  # the owner's rating matters more than the public one
                     draw.text((vx, ry + 44), label, font=label_font, fill=TYPE, anchor='ls')
         else:
-            draw.text((left, ry + 44), f'PUBLIC RATING {_num(public)} / 5',
+            draw.text((left, ry + 44), f"{gettext('Public rating').upper()} {dec(public)} / 5",
                       font=_font('mono', 22, 600), fill=TYPE, anchor='ls')
 
     # the date slip: the numbers of this book
     slip_bottom = 548
     draw.rectangle((left, slip_top, right, slip_bottom), fill=SLIP, outline=TYPE, width=5)
-    draw.text((left + 24, slip_top + 22), f'DATE SLIP · {call_no}', font=_font('mono', 18, 600), fill=TYPE, anchor='lm')
+    heading = f"{gettext('Date slip').upper()} · {call_no}"
+    draw.text((left + 24, slip_top + 22), heading, font=_font('mono', 18, 600), fill=TYPE, anchor='lm')
     for dx in range(left + 20, right - 20, 14):
         draw.line((dx, slip_top + 42, dx + 7, slip_top + 42), fill=TYPE, width=2)
     _figures(draw, metrics['items'][:4], left, right, slip_top + 54, slip_bottom)
@@ -447,7 +471,8 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
 
     # footer
     draw.text((56, 582), 'ALEXANDRIA', font=_font('dater', 30, 900), fill=TYPE, anchor='ls')
-    draw.text((x1 - 36, 582), 'A PERSONAL LIBRARY', font=_font('mono', 18, 600), fill=TYPE, anchor='rs')
+    motto = gettext('A personal library').upper()
+    draw.text((x1 - 36, 582), motto, font=_font('mono', 18, 600), fill=TYPE, anchor='rs')
 
     buf = io.BytesIO()
     card.save(buf, 'PNG', optimize=True)
@@ -470,10 +495,10 @@ def library_metrics(now: datetime | None = None) -> dict:
         sorted(done, key=lambda b: b.date_finished, reverse=True)
     return {
         'items': [
-            (f'{len(books):,}', 'Books on file'),
-            (f'{len(reading):,}', 'Out now'),
-            (f'{len(this_year):,}', f'Finished in {year}'),
-            (f'{sum(b.page_count or 0 for b in this_year):,}', f'Pages in {year}'),
+            (num(len(books)), gettext('Books on file')),
+            (num(len(reading)), gettext('Out now')),
+            (num(len(this_year)), gettext('Finished in %(year)s', year=year)),
+            (num(sum(b.page_count or 0 for b in this_year)), gettext('Pages in %(year)s', year=year)),
         ],
         'covers': [b.id for b in latest if cover_store.path_for(b.id).is_file()][:LIBRARY_COVERS],
         'year': year,
@@ -482,13 +507,13 @@ def library_metrics(now: datetime | None = None) -> dict:
 
 def library_etag(metrics: dict, name: str) -> str:
     versions = [cover_store.local_url(i) for i in metrics['covers']]
-    payload = json.dumps([CARD_VERSION, name, metrics['items'], versions], ensure_ascii=False)
+    payload = json.dumps([CARD_VERSION, current_lang(), name, metrics['items'], versions], ensure_ascii=False)
     return hashlib.sha256(payload.encode()).hexdigest()[:32]
 
 
 def render_library_card(metrics: dict, name: str) -> bytes:
     """The 1200x630 preview of the collection, stats, calendar and shelf pages."""
-    card, draw = _frame(SLIP, 'A PERSONAL LIBRARY', str(metrics['year']))
+    card, draw = _frame(SLIP, gettext('A personal library').upper(), str(metrics['year']))
     left, right = 56, WIDTH - 56
 
     size = 150

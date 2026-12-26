@@ -1,4 +1,5 @@
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask_babel import gettext
 from flask_login import login_required
 
 from alexandria.constants import BookStatus
@@ -29,15 +30,15 @@ def search():
 def add_book(google_books_id):
     existing = book_service.book_by_google_id(google_books_id)
     if existing:
-        flash('This volume is already in your collection.', 'info')
+        flash(gettext('This volume is already in your collection.'), 'info')
         return redirect(url_for('main.book_detail', book_id=existing.id))
     status = request.form.get('status', BookStatus.READING)
     details = get_book_details(google_books_id)
     if details:
         book = book_service.add_book_from_api_details(details, status=status)
-        flash('Volume added to your collection.', 'success')
+        flash(gettext('Volume added to your collection.'), 'success')
         return redirect(url_for('main.book_detail', book_id=book.id))
-    flash('Could not retrieve volume details from the archives.', 'error')
+    flash(gettext('Could not retrieve volume details from the archives.'), 'error')
     return redirect(url_for('main.index'))
 
 
@@ -62,15 +63,15 @@ def scan_lookup():
 def add_by_isbn(isbn):
     isbn, details = lookup_by_isbn(isbn)
     if not details:
-        flash('Could not find that ISBN in the archives.', 'error')
+        flash(gettext('Could not find that ISBN in the archives.'), 'error')
         return redirect(url_for('books.scan'))
     existing = book_service.find_existing(isbn, details)
     if existing:
-        flash('This volume is already in your collection.', 'info')
+        flash(gettext('This volume is already in your collection.'), 'info')
         return redirect(url_for('main.book_detail', book_id=existing.id))
     status = request.form.get('status', BookStatus.READING)
     book = book_service.add_book_from_api_details(details, status=status)
-    flash('Volume added to your collection.', 'success')
+    flash(gettext('Volume added to your collection.'), 'success')
     return redirect(url_for('main.book_detail', book_id=book.id))
 
 
@@ -116,14 +117,14 @@ def set_status(book_id):
     changed = book_service.quick_set_status(book, new_status)
     if changed:
         labels = {
-            BookStatus.READING: 'Checked out: now reading.',
-            BookStatus.FINISHED: 'Stamped finished.',
-            BookStatus.TBR: 'Filed under to read.',
-            BookStatus.PAUSED: 'Reading paused.',
-            BookStatus.DNF: 'Returned unread.',
-            BookStatus.PAST: 'Filed as read before.',
+            BookStatus.READING: gettext('Checked out: now reading.'),
+            BookStatus.FINISHED: gettext('Stamped finished.'),
+            BookStatus.TBR: gettext('Filed under to read.'),
+            BookStatus.PAUSED: gettext('Reading paused.'),
+            BookStatus.DNF: gettext('Returned unread.'),
+            BookStatus.PAST: gettext('Filed as read before.'),
         }
-        flash(labels.get(new_status, 'Status updated.'), 'success')
+        flash(labels.get(new_status, gettext('Status updated.')), 'success')
     return redirect(request.referrer or url_for('main.index'))
 
 
@@ -132,9 +133,9 @@ def set_status(book_id):
 def set_progress(book_id):
     book = book_service.get_book_or_404(book_id)
     if book_service.set_progress(book, request.form.get('current_page', '')):
-        flash(f'Bookmark moved to page {book.current_page}.', 'success')
+        flash(gettext('Bookmark moved to page %(page)s.', page=book.current_page), 'success')
     else:
-        flash('That page number does not look right.', 'error')
+        flash(gettext('That page number does not look right.'), 'error')
     return redirect(request.referrer or url_for('main.book_detail', book_id=book.id))
 
 
@@ -148,7 +149,7 @@ def shelf(name):
 def finish_book(book_id):
     book = book_service.get_book_or_404(book_id)
     book_service.mark_book_finished(book)
-    flash('Stamped finished.', 'success')
+    flash(gettext('Stamped finished.'), 'success')
     return redirect(url_for('main.index'))
 
 
@@ -161,7 +162,7 @@ def edit_book(book_id):
         for message, category in errors:
             flash(message, category)
         if not errors:
-            flash('Book details updated successfully.', 'success')
+            flash(gettext('Book details updated successfully.'), 'success')
         return redirect(url_for('main.book_detail', book_id=book.id))
     return render_template('edit_book.html', book=book, formats=book_service.BOOK_FORMATS)
 
@@ -171,5 +172,5 @@ def edit_book(book_id):
 def delete_book(book_id):
     book = book_service.get_book_or_404(book_id)
     book_service.delete_book(book)
-    flash('Withdrawn from the library.', 'success')
+    flash(gettext('Withdrawn from the library.'), 'success')
     return redirect(url_for('main.index'))
