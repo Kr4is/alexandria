@@ -1,7 +1,13 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import cover, stamp, status_tag, stars with context %}
+{% from '_macros.html' import cover, social, stamp, status_tag, stars with context %}
 
 {% block title %}{{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
+
+{% block social %}
+    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description,
+              url_for('share.card_png', book_id=book.id, v=etag[:8], _external=True), 'Share card for ' ~ book.title,
+              url_for('main.book_detail', book_id=book.id, _external=True), type='book') }}
+{% endblock %}
 
 {% block content %}
 {% set m = book|book_metrics %}

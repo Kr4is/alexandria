@@ -5,6 +5,8 @@
 {% set FORMATS = {'paper': 'Paper', 'ebook': 'Ebook', 'audiobook': 'Audiobook'} %}
 {% set STATUS_ORDER = ['reading', 'finished', 'tbr', 'paused', 'dnf', 'past'] %}
 
+{% block description %}One reader's library: {{ counts.all }} {{ 'book' if counts.all == 1 else 'books' }} on file, {{ counts.reading }} out now and {{ counts.finished }} finished.{% endblock %}
+
 {% block title %}Collection · {{ config['APP_NAME'] }}{% endblock %}
 
 {#- ── Macros ─────────────────────────────────────────────────────────── -#}
@@ -21,9 +23,9 @@
 
 {#- One filed book: the rec() card, a tab beside the stamp to pull it, and the record
     behind it (dates, owner notes and owner actions). -#}
-{% macro filed(book, layout='card', show_status=false) %}
+{% macro filed(book, layout='card', show_status=false, late=false) %}
 {% set did = 'rec-' ~ book.id ~ '-d' %}
-<div class="ix-rec{{ ' row' if layout == 'row' }}" data-record>
+<div class="ix-rec{{ ' row' if layout == 'row' }}{{ ' ix-late' if late }}" data-record>
     {{ rec(book, layout=layout, show_status=show_status) }}
     <button type="button" class="ix-pull" data-hold aria-expanded="false" aria-controls="{{ did }}">
         <span aria-hidden="true">+</span><span class="sr-only">Pull the record for {{ book.title }}</span>
@@ -69,6 +71,13 @@
         {% endif %}
     </div></div></div>
 </div>
+{% endmacro %}
+
+{#- Phones show the first few cards of each drawer; the rest are one tap away. -#}
+{% set PHONE_CARDS = 4 %}
+{% set PHONE_ROWS = 3 %}
+{% macro phone_more(status, label) %}
+<a class="btn-line ix-phone-more" href="{{ url_for('main.index', status=status, sort='date_finished_desc' if status == 'finished') }}">{{ label }} <span aria-hidden="true">&rarr;</span></a>
 {% endmacro %}
 
 {% macro pager(page, pages, args, label) %}
@@ -364,12 +373,16 @@
         <section class="drawer finished" aria-labelledby="ix-dr-finished">
             <h3 class="drawer-tab" id="ix-dr-finished">Finished <span class="n" aria-label="{{ finished_total }} books">{{ finished_total }}</span></h3>
             <div class="drawer-body grid6 ix-body">
+                {% set seen = namespace(n=0) %}
                 {% for year_key, year_books in finished_by_year %}
-                <h4 class="ix-year-rule">{{ 'Finished in ' ~ year_key if year_key else 'Finished, undated' }} <span>{{ year_books|length }}</span></h4>
-                {% for book in year_books %}{{ filed(book) }}{% endfor %}
+                <h4 class="ix-year-rule{{ ' ix-late' if page == 1 and seen.n >= PHONE_CARDS }}">{{ 'Finished in ' ~ year_key if year_key else 'Finished, undated' }} <span>{{ year_books|length }}</span></h4>
+                {% for book in year_books %}{{ filed(book, late=page == 1 and seen.n >= PHONE_CARDS) }}{% set seen.n = seen.n + 1 %}{% endfor %}
                 {% endfor %}
             </div>
-            {{ pager(page, finished_pages, {}, 'Finished books pages') }}
+            {% if page == 1 and finished_total > PHONE_CARDS %}
+            {{ phone_more('finished', 'All ' ~ finished_total ~ ' finished books') }}
+            {% endif %}
+            <div{% if page == 1 %} class="ix-late"{% endif %}>{{ pager(page, finished_pages, {}, 'Finished books pages') }}</div>
         </section>
         {% endif %}
 
@@ -377,8 +390,11 @@
         <section class="drawer {{ key }} ix-span-{{ thirds|length }}" aria-labelledby="ix-dr-{{ key }}">
             <h3 class="drawer-tab" id="ix-dr-{{ key }}">{{ STATUS_LABELS[key] }} <span class="n" aria-label="{{ books_in|length }} books">{{ books_in|length }}</span></h3>
             <div class="drawer-body ix-body ix-rows">
-                {% for book in books_in %}{{ filed(book, layout='row') }}{% endfor %}
+                {% for book in books_in %}{{ filed(book, layout='row', late=loop.index > PHONE_ROWS) }}{% endfor %}
             </div>
+            {% if books_in|length > PHONE_ROWS %}
+            {{ phone_more(key, 'All ' ~ books_in|length ~ ' in this drawer') }}
+            {% endif %}
         </section>
         {% endfor %}
 

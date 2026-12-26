@@ -10,8 +10,10 @@ from pathlib import Path
 
 import requests
 from loguru import logger
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
+from alexandria.constants import BookStatus
+from alexandria.models import Book
 from alexandria.services import cover_store
 from alexandria.services.covers import is_real_cover
 
@@ -225,6 +227,39 @@ def _wrap(draw, text, font, max_width):
     return lines
 
 
+def _frame(stock, tag, corner):
+    """Paper, the ruled card and its header band: what this is, its tag, its call number."""
+    card = Image.new('RGB', (WIDTH, HEIGHT), PAPER)
+    draw = ImageDraw.Draw(card)
+    x0, y0, x1, y1 = 20, 20, WIDTH - 20, HEIGHT - 20
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=stock, outline=TYPE, width=6)
+    band_bottom = 96
+    draw.line((x0 + 3, band_bottom, x1 - 3, band_bottom), fill=TYPE, width=5)
+    end = _spaced(draw, (56, 47), 'CIRCULATION RECORD', _font('mono', 22, 700), TYPE, 4)
+    tag_font = _font('mono', 20, 700)
+    tag_w = sum(draw.textlength(c, font=tag_font) + 3 for c in tag)
+    draw.rectangle((end + 22, 40, end + 22 + tag_w + 24, 76), fill=SLIP, outline=TYPE, width=3)
+    _spaced(draw, (end + 34, 47), tag, tag_font, TYPE, 3)
+    draw.text((x1 - 36, 60), corner, font=_font('dater', 50, 900), fill=TYPE, anchor='rm')
+    return card, draw
+
+
+def _figures(draw, items, left, right, top, bottom):
+    """Numbers sharing one row, split by rules, however many there are."""
+    if not items:
+        return
+    col_w = (right - left) / len(items)
+    size = 62
+    while size > 40 and any(draw.textlength(v, font=_font('dater', size, 900)) > col_w - 40 for v, _ in items):
+        size -= 2
+    for i, (value, label) in enumerate(items):
+        cx = left + i * col_w + (24 if i == 0 else 22)
+        if i:
+            draw.line((left + i * col_w, top, left + i * col_w, bottom - 16), fill=TYPE, width=2)
+        draw.text((cx, bottom - 52), value, font=_font('dater', size, 900), fill=TYPE, anchor='ls')
+        draw.text((cx, bottom - 22), label.upper(), font=_font('mono', 16, 600), fill=TYPE, anchor='ls')
+
+
 def _spaced(draw, xy, text, font, fill, spacing=3):
     x, y = xy
     for ch in text:
@@ -334,21 +369,8 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     stock = STOCK.get(status, SLIP)
     call_no = f'MS-{book.id}' if book.id else 'MS'
 
-    card = Image.new('RGB', (WIDTH, HEIGHT), PAPER)
-    draw = ImageDraw.Draw(card)
-    x0, y0, x1, y1 = 20, 20, WIDTH - 20, HEIGHT - 20
-    draw.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=stock, outline=TYPE, width=6)
-
-    # header band: what this is, its status, its call number
-    band_bottom = 96
-    draw.line((x0 + 3, band_bottom, x1 - 3, band_bottom), fill=TYPE, width=5)
-    end = _spaced(draw, (56, 47), 'CIRCULATION RECORD', _font('mono', 22, 700), TYPE, 4)
-    tag = metrics['status_label'].upper()
-    tag_font = _font('mono', 20, 700)
-    tag_w = sum(draw.textlength(c, font=tag_font) + 3 for c in tag)
-    draw.rectangle((end + 22, 40, end + 22 + tag_w + 24, 76), fill=SLIP, outline=TYPE, width=3)
-    _spaced(draw, (end + 34, 47), tag, tag_font, TYPE, 3)
-    draw.text((x1 - 36, 60), call_no, font=_font('dater', 50, 900), fill=TYPE, anchor='rm')
+    card, draw = _frame(stock, metrics['status_label'].upper(), call_no)
+    x1 = WIDTH - 20
 
     # the book, lifted off the card with a hard offset shadow
     box_w, box_h = 270, 405
@@ -416,18 +438,7 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     draw.text((left + 24, slip_top + 22), f'DATE SLIP · {call_no}', font=_font('mono', 18, 600), fill=TYPE, anchor='lm')
     for dx in range(left + 20, right - 20, 14):
         draw.line((dx, slip_top + 42, dx + 7, slip_top + 42), fill=TYPE, width=2)
-    items = metrics['items'][:4]
-    if items:
-        col_w = width / len(items)  # the figures share the whole slip, however many there are
-        size = 62
-        while size > 40 and any(draw.textlength(v, font=_font('dater', size, 900)) > col_w - 40 for v, _ in items):
-            size -= 2
-        for i, (value, label) in enumerate(items):
-            cx = left + i * col_w + (24 if i == 0 else 22)
-            if i:
-                draw.line((left + i * col_w, slip_top + 54, left + i * col_w, slip_bottom - 16), fill=TYPE, width=2)
-            draw.text((cx, slip_bottom - 52), value, font=_font('dater', size, 900), fill=TYPE, anchor='ls')
-            draw.text((cx, slip_bottom - 22), label.upper(), font=_font('mono', 16, 600), fill=TYPE, anchor='ls')
+    _figures(draw, metrics['items'][:4], left, right, slip_top + 54, slip_bottom)
 
     # the stamp lands on the slip's top-right corner
     if stamp:
@@ -441,3 +452,73 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     buf = io.BytesIO()
     card.save(buf, 'PNG', optimize=True)
     return buf.getvalue(), cover is not None
+
+
+# --- the whole library --------------------------------------------------
+
+LIBRARY_COVERS = 6
+
+
+def library_metrics(now: datetime | None = None) -> dict:
+    """What the library's own preview card shows: a few totals and the latest books with a stored cover."""
+    year = (now or datetime.now(UTC)).year
+    books = Book.query.all()
+    done = [b for b in books if b.status == BookStatus.FINISHED and b.date_finished]
+    this_year = [b for b in done if b.date_finished.year == year]
+    reading = [b for b in books if b.status == BookStatus.READING]
+    latest = sorted(reading, key=lambda b: b.id, reverse=True) + \
+        sorted(done, key=lambda b: b.date_finished, reverse=True)
+    return {
+        'items': [
+            (f'{len(books):,}', 'Books on file'),
+            (f'{len(reading):,}', 'Out now'),
+            (f'{len(this_year):,}', f'Finished in {year}'),
+            (f'{sum(b.page_count or 0 for b in this_year):,}', f'Pages in {year}'),
+        ],
+        'covers': [b.id for b in latest if cover_store.path_for(b.id).is_file()][:LIBRARY_COVERS],
+        'year': year,
+    }
+
+
+def library_etag(metrics: dict, name: str) -> str:
+    versions = [cover_store.local_url(i) for i in metrics['covers']]
+    payload = json.dumps([CARD_VERSION, name, metrics['items'], versions], ensure_ascii=False)
+    return hashlib.sha256(payload.encode()).hexdigest()[:32]
+
+
+def render_library_card(metrics: dict, name: str) -> bytes:
+    """The 1200x630 preview of the collection, stats, calendar and shelf pages."""
+    card, draw = _frame(SLIP, 'A PERSONAL LIBRARY', str(metrics['year']))
+    left, right = 56, WIDTH - 56
+
+    size = 150
+    while size > 50 and draw.textlength(name.upper(), font=_font('dater', size, 900)) > right - left:
+        size -= 4
+    draw.text((left, 236), name.upper(), font=_font('dater', size, 900), fill=TYPE, anchor='ls')
+
+    w, h, gap, y = 114, 171, 20, 266
+    x = left
+    for book_id in metrics['covers']:
+        try:
+            cover = _usable(cover_store.read(book_id))
+        except Exception as exc:  # noqa: BLE001 - a bad cover must never break the card
+            logger.debug('library card skipped the cover of book {}: {}', book_id, exc)
+            cover = None
+        if not cover:
+            continue
+        draw.rectangle((x + 8, y + 8, x + w + 8, y + h + 8), fill=TYPE)
+        card.paste(ImageOps.fit(cover, (w, h), Image.LANCZOS), (x, y))
+        draw.rectangle((x - 2, y - 2, x + w + 1, y + h + 1), outline=TYPE, width=4)
+        x += w + gap
+    # the six status stocks fill what the covers leave free
+    if x < right - 60:
+        band = (right - x) / len(STOCK)
+        for i, stock in enumerate(STOCK.values()):
+            draw.rectangle((x + i * band, y, x + (i + 1) * band, y + h), fill=stock, outline=TYPE, width=4)
+
+    draw.rectangle((left, 468, right, 588), fill=SLIP, outline=TYPE, width=5)
+    _figures(draw, metrics['items'], left, right, 484, 588)
+
+    buf = io.BytesIO()
+    card.save(buf, 'PNG', optimize=True)
+    return buf.getvalue()

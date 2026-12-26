@@ -156,3 +156,11 @@ def test_filtered_cards_carry_their_status_and_a_missing_author_keeps_its_line(c
     html = client.get('/?q=Anonymous').get_data(as_text=True)
     assert 'rec-status' in html
     assert 'Author not recorded' in html
+
+
+def test_phones_get_the_first_finished_books_and_a_link_to_the_rest(client, make_book):
+    for i in range(8):
+        make_book(title=f'Done {i}', status='finished', date_finished=datetime(2026, 1, 1 + i))
+    html = client.get('/').get_data(as_text=True)
+    assert html.count('class="ix-rec ix-late"') == 4
+    assert 'All 8 finished books' in html

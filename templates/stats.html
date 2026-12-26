@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import cover, stamp %}
 
+{% block description %}{{ '{:,}'.format(total_books) }} {{ 'book' if total_books == 1 else 'books' }} and {{ '{:,}'.format(total_pages) }} pages finished{% if selected_year %} in {{ selected_year }}{% endif %}: pace, taste and records.{% endblock %}
+
 {% block title %}{% if selected_year %}{{ selected_year }} in books{% else %}Stats{% endif %} · {{ config['APP_NAME'] }}{% endblock %}
 
 {# Month names for the year x month register (books_by_year_month uses full names). #}

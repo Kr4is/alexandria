@@ -1,28 +1,13 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import cover, stamp, status_tag with context %}
+{% from '_macros.html' import cover, social, stamp, status_tag with context %}
 {% set page_url = url_for('share.book_share', book_id=book.id, _external=True) %}
 {% set card_url = url_for('share.card_png', book_id=book.id, v=etag[:8], _external=True) %}
 
 {% block title %}{{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
 
-{% block head %}
-    <meta name="description" content="{{ description }}">
+{% block social %}
+    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description, card_url, 'Share card for ' ~ book.title, page_url, type='book') }}
     <link rel="canonical" href="{{ page_url }}">
-
-    <meta property="og:site_name" content="{{ config['APP_NAME'] }}">
-    <meta property="og:type" content="book">
-    <meta property="og:title" content="{{ book.title }}{% if book.authors %} · {{ book.authors }}{% endif %}">
-    <meta property="og:description" content="{{ description }}">
-    <meta property="og:url" content="{{ page_url }}">
-    <meta property="og:image" content="{{ card_url }}">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Share card for {{ book.title }}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ book.title }}">
-    <meta name="twitter:description" content="{{ description }}">
-    <meta name="twitter:image" content="{{ card_url }}">
 {% endblock %}
 
 {% block content %}

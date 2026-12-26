@@ -278,7 +278,7 @@ def _compute_roll(all_books: list, year: int | None) -> tuple[int | None, list]:
     for d, kind, b in events:
         if d.year == year:
             by_day.setdefault((d.month, d.day), []).append({'kind': kind, 'book': b})
-    cal = _calendar.Calendar(firstweekday=6)
+    cal = _calendar.Calendar(firstweekday=_calendar.MONDAY)
     months = []
     for m in range(1, 13):
         cells, started, finished = [], 0, 0

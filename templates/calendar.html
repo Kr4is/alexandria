@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import cover, rec %}
 
+{% block description %}Every book started and finished{% if current_label %} in {{ current_label }}{% endif %}, stamped on its day.{% endblock %}
+
 {% block title %}{% if current_label %}{{ current_label }} · {% endif %}Calendar · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}

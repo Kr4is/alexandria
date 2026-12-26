@@ -3,6 +3,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from alexandria.blueprints import api, auth, books, main, share
 from alexandria.bootstrap import refresh_library_metadata, run_startup_bootstrap
@@ -22,6 +23,9 @@ def create_app() -> Flask:
         static_folder=str(root / 'static'),
     )
     configure_app(app, root)
+    # Behind a TLS proxy, absolute links (shared pages, preview images) must say https. Only the
+    # scheme is trusted: host and client address stay as gunicorn sees them.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1, x_host=0, x_port=0, x_prefix=0)
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
