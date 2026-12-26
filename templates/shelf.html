@@ -1,23 +1,23 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import rec with context %}
 
-{% block description %}{{ books|length }} {{ 'volume' if books|length == 1 else 'volumes' }} on the shelf “{{ name }}”.{% endblock %}
+{% block description %}{{ ngettext('%(num)s volume on the shelf “%(name)s”.', '%(num)s volumes on the shelf “%(name)s”.', books|length, name=name) }}{% endblock %}
 
-{% block title %}{{ name }} · Shelf · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ name }} · {{ _('Shelf') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
-<a href="{{ url_for('main.index') }}" class="ix-back">&larr; Back to the collection</a>
+<a href="{{ url_for('main.index') }}" class="ix-back">&larr; {{ _('Back to the collection') }}</a>
 
 <section class="sec ix-shelf" aria-labelledby="sh-h">
-    <p class="kicker m-0">A shelf of the library</p>
+    <p class="kicker m-0">{{ _('A shelf of the library') }}</p>
     <div class="sec-head">
         <h1 id="sh-h">{{ name }}</h1>
-        <span class="count">{{ books|length }} {{ 'volume' if books|length == 1 else 'volumes' }}</span>
+        <span class="count">{{ ngettext('%(num)s volume', '%(num)s volumes', books|length) }}</span>
     </div>
 
     {% if books %}
-    <section class="drawer plain" aria-label="Books filed under {{ name }}">
-        <p class="drawer-tab" aria-hidden="true">Shelf <span class="n">{{ books|length }}</span></p>
+    <section class="drawer plain" aria-label="{{ _('Books filed under %(name)s', name=name) }}">
+        <p class="drawer-tab" aria-hidden="true">{{ _('Shelf') }} <span class="n">{{ books|length }}</span></p>
         <div class="drawer-body grid6 ix-body">
             {% for book in books %}
             <div class="ix-rec">
@@ -28,9 +28,9 @@
     </section>
     {% else %}
     <div class="ix-empty">
-        <p class="display">This shelf is empty</p>
-        <p class="mono">No volumes are filed under “{{ name }}” yet. Add a shelf name when editing a book and it will appear here.</p>
-        <a href="{{ url_for('main.index') }}" class="btn-line">Browse the collection</a>
+        <p class="display">{{ _('This shelf is empty') }}</p>
+        <p class="mono">{{ _('No volumes are filed under “%(name)s” yet. Add a shelf name when editing a book and it will appear here.', name=name) }}</p>
+        <a href="{{ url_for('main.index') }}" class="btn-line">{{ _('Browse the collection') }}</a>
     </div>
     {% endif %}
 </section>

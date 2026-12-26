@@ -2,9 +2,10 @@ import csv
 import io
 import json
 
-from flask import Blueprint, Response, abort, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, send_file, url_for
 from flask_login import current_user
 
+from alexandria.i18n import COOKIE, COOKIE_MAX_AGE, LANGUAGES, safe_next
 from alexandria.models import Book
 from alexandria.services import cover_store
 from alexandria.services.books import (
@@ -31,6 +32,19 @@ def cover_file(book_id):
     if not path.is_file():
         abort(404)
     return send_file(path, mimetype='image/jpeg', max_age=31536000, conditional=True)
+
+
+@bp.route('/language/<code>')
+def set_language(code):
+    """Remember the visitor's language and go back to the page they were on."""
+    if code not in LANGUAGES:
+        abort(404)
+    response = redirect(safe_next(request.args.get('next')))
+    response.set_cookie(
+        COOKIE, code, max_age=COOKIE_MAX_AGE, samesite='Lax', httponly=True,
+        secure=current_app.config['SESSION_COOKIE_SECURE'],
+    )
+    return response
 
 
 @bp.route('/')

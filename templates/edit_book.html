@@ -2,30 +2,29 @@
 {% from '_macros.html' import cover %}
 
 {% set statuses = [
-    ('reading', 'Reading', 'Out now'),
-    ('finished', 'Finished', 'Stamped finished'),
-    ('tbr', 'To read', 'On the wish list'),
-    ('paused', 'Paused', 'Set aside for now'),
-    ('dnf', 'Did not finish', 'Returned unread'),
-    ('past', 'Read before', 'Read in the past, no dates'),
+    ('reading', status_label('reading'), _('Out now')),
+    ('finished', status_label('finished'), _('Stamped finished')),
+    ('tbr', status_label('tbr'), _('On the wish list')),
+    ('paused', status_label('paused'), _('Set aside for now')),
+    ('dnf', status_label('dnf'), _('Returned unread')),
+    ('past', status_label('past'), _('Read in the past, no dates')),
 ] %}
-{% set format_labels = {'paper': 'Paper', 'ebook': 'E-book', 'audiobook': 'Audiobook'} %}
 
-{% block title %}Edit {{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Edit %(title)s', title=book.title) }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 <div class="ed">
-    <a class="ed-back mono" href="{{ url_for('main.book_detail', book_id=book.id) }}">&larr; Back to the book</a>
+    <a class="ed-back mono" href="{{ url_for('main.book_detail', book_id=book.id) }}">&larr; {{ _('Back to the book') }}</a>
 
     <header class="ed-card">
         {{ cover(book, class='ed-cover', loading='eager') }}
         <div class="ed-bib">
-            <p class="kicker m-0">Catalogue card &middot; No. {{ book.id }}</p>
+            <p class="kicker m-0">{{ _('Catalogue card') }} · {{ _('No.') }} {{ book.id }}</p>
             <h1 class="ed-title">{{ book.title }}</h1>
-            <p class="ed-by">{{ book.authors or 'Author unknown' }}</p>
+            <p class="ed-by">{{ book.authors or _('Author unknown') }}</p>
             <dl class="ledger">
-                {% if book.page_count %}<dt>Pages</dt><dd>{{ book.page_count }}</dd>{% endif %}
-                {% if book.published_year %}<dt>Year</dt><dd>{{ book.published_year }}</dd>{% endif %}
+                {% if book.page_count %}<dt>{{ _('Pages') }}</dt><dd>{{ book.page_count }}</dd>{% endif %}
+                {% if book.published_year %}<dt>{{ _('Year') }}</dt><dd>{{ book.published_year }}</dd>{% endif %}
                 {% if book.isbn %}<dt>ISBN</dt><dd>{{ book.isbn }}</dd>{% endif %}
             </dl>
         </div>
@@ -35,10 +34,10 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <section class="ed-sec" aria-labelledby="ed-reading">
-            <h2 class="ed-h" id="ed-reading">Your reading</h2>
+            <h2 class="ed-h" id="ed-reading">{{ _('Your reading') }}</h2>
 
             <fieldset class="stock-pick">
-                <legend class="label">Status</legend>
+                <legend class="label">{{ _('Status') }}</legend>
                 {% for value, label, note in statuses %}
                 <label>
                     <input type="radio" name="status" value="{{ value }}"{% if book.status == value %} checked{% endif %}>
@@ -49,87 +48,87 @@
 
             <div class="ed-grid">
                 <div class="field">
-                    <label for="date_started">Date started</label>
+                    <label for="date_started">{{ _('Date started') }}</label>
                     <input type="date" name="date_started" id="date_started" class="input" aria-describedby="date_started-hint"
                         value="{{ book.date_started.strftime('%Y-%m-%d') if book.date_started else '' }}">
-                    <p class="hint" id="date_started-hint">Stamped when you start reading.</p>
+                    <p class="hint" id="date_started-hint">{{ _('Stamped when you start reading.') }}</p>
                 </div>
                 <div class="field">
-                    <label for="date_finished">Date finished</label>
+                    <label for="date_finished">{{ _('Date finished') }}</label>
                     <input type="date" name="date_finished" id="date_finished" class="input" aria-describedby="date_finished-hint"
                         value="{{ book.date_finished.strftime('%Y-%m-%d') if book.date_finished else '' }}">
-                    <p class="hint" id="date_finished-hint">When the last page was turned.</p>
+                    <p class="hint" id="date_finished-hint">{{ _('When the last page was turned.') }}</p>
                 </div>
                 <div class="field">
-                    <label for="format">Format</label>
+                    <label for="format">{{ _('Format') }}</label>
                     <select name="format" id="format" class="input">
-                        <option value="">Not specified</option>
+                        <option value="">{{ _('Not specified') }}</option>
                         {% for f in formats %}
-                        <option value="{{ f }}" {% if book.format == f %}selected{% endif %}>{{ format_labels.get(f, f) }}</option>
+                        <option value="{{ f }}" {% if book.format == f %}selected{% endif %}>{{ format_label(f) }}</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
 
             <div class="field ed-page">
-                <label for="current_page">Current page</label>
+                <label for="current_page">{{ _('Current page') }}</label>
                 <div class="ed-page-row">
                     <div class="stepper">
-                        <button type="button" data-step="-1" aria-label="One page back">&minus;</button>
+                        <button type="button" data-step="-1" aria-label="{{ _('One page back') }}">&minus;</button>
                         <input type="number" inputmode="numeric" name="current_page" id="current_page" min="0"
                             {% if book.page_count %}max="{{ book.page_count }}"{% endif %} aria-describedby="current_page-hint"
                             value="{{ book.current_page if book.current_page is not none else '' }}">
-                        <button type="button" data-step="1" aria-label="One page forward">+</button>
+                        <button type="button" data-step="1" aria-label="{{ _('One page forward') }}">+</button>
                     </div>
-                    {% if book.page_count %}<span class="mono">of {{ book.page_count }}</span>{% endif %}
+                    {% if book.page_count %}<span class="mono">{{ _('of %(total)s', total=book.page_count) }}</span>{% endif %}
                 </div>
                 {% if book.page_count %}
                 {% set pct = ((book.current_page or 0) * 100 / book.page_count)|round|int %}
                 {% set pct = [0, [pct, 100]|min]|max %}
                 <div class="ruler" aria-hidden="true"><div class="fill" style="width: {{ pct }}%"></div><span class="pct">{{ pct }}%</span></div>
                 {% endif %}
-                <p class="hint" id="current_page-hint">Finished books are always saved at the last page.</p>
+                <p class="hint" id="current_page-hint">{{ _('Finished books are always saved at the last page.') }}</p>
             </div>
         </section>
 
         <section class="ed-sec" aria-labelledby="ed-verdict">
-            <h2 class="ed-h" id="ed-verdict">Verdict</h2>
+            <h2 class="ed-h" id="ed-verdict">{{ _('Verdict') }}</h2>
             <div class="field">
-                <label for="rating_slider">Rating, 1 to 5</label>
+                <label for="rating_slider">{{ _('Rating, 1 to 5') }}</label>
                 <div class="ed-rating">
                     <input type="range" id="rating_slider" min="1" max="5" step="0.5"
                         value="{{ book.personal_rating or 3 }}" aria-describedby="rating-display rating-hint">
-                    <output id="rating-display" for="rating_slider" class="ed-rating-val" aria-live="polite">{{ '%g'|format(book.personal_rating) if book.personal_rating else '—' }}</output>
-                    <button type="button" id="clear-rating" class="btn-line">Clear</button>
+                    <output id="rating-display" for="rating_slider" class="ed-rating-val" aria-live="polite">{{ book.personal_rating|dec if book.personal_rating else '—' }}</output>
+                    <button type="button" id="clear-rating" class="btn-line">{{ _('Clear') }}</button>
                 </div>
                 <input type="hidden" name="personal_rating" id="personal_rating" value="{{ book.personal_rating if book.personal_rating is not none else '' }}">
-                <p class="hint" id="rating-hint">Move the slider to rate; clear to leave it unrated.</p>
+                <p class="hint" id="rating-hint">{{ _('Move the slider to rate; clear to leave it unrated.') }}</p>
             </div>
             <div class="field">
-                <label for="personal_notes">Private notes</label>
+                <label for="personal_notes">{{ _('Private notes') }}</label>
                 <textarea name="personal_notes" id="personal_notes" rows="5" class="input" aria-describedby="personal_notes-hint"
-                    placeholder="Only you see these.">{{ book.personal_notes or '' }}</textarea>
-                <p class="hint" id="personal_notes-hint">Never shown to visitors or in public exports.</p>
+                    placeholder="{{ _('Only you see these.') }}">{{ book.personal_notes or '' }}</textarea>
+                <p class="hint" id="personal_notes-hint">{{ _('Never shown to visitors or in public exports.') }}</p>
             </div>
         </section>
 
         <section class="ed-sec" aria-labelledby="ed-filing">
-            <h2 class="ed-h" id="ed-filing">Filing</h2>
+            <h2 class="ed-h" id="ed-filing">{{ _('Filing') }}</h2>
             <div class="ed-grid two">
                 <div class="field">
-                    <label for="shelves">Shelves</label>
+                    <label for="shelves">{{ _('Shelves') }}</label>
                     <input type="text" name="shelves" id="shelves" class="input" maxlength="200" aria-describedby="shelves-hint"
-                        placeholder="e.g. Favourites, Lent to Ana" value="{{ book.shelves or '' }}">
-                    <p class="hint" id="shelves-hint">Comma-separated. Each one becomes a shelf you can share.</p>
+                        placeholder="{{ _('e.g. Favourites, Lent to Ana') }}" value="{{ book.shelves or '' }}">
+                    <p class="hint" id="shelves-hint">{{ _('Comma-separated. Each one becomes a shelf you can share.') }}</p>
                 </div>
                 <div class="field">
-                    <label for="date_added">Date added to the library</label>
+                    <label for="date_added">{{ _('Date added to the library') }}</label>
                     <input type="date" name="date_added" id="date_added" class="input"
                         value="{{ book.date_added.strftime('%Y-%m-%d') if book.date_added else '' }}">
                 </div>
             </div>
             {% if book.shelves %}
-            <p class="ed-on mono">On:
+            <p class="ed-on mono">{{ _('On:') }}
                 {% for s in book.shelves.split(',') if s.strip() %}
                 <a href="{{ url_for('books.shelf', name=s.strip()) }}">{{ s.strip() }}</a>{% if not loop.last %}, {% endif %}
                 {% endfor %}
@@ -138,8 +137,8 @@
         </section>
 
         <div class="ed-actions">
-            <a href="{{ url_for('main.book_detail', book_id=book.id) }}" class="btn-line">Cancel</a>
-            <button type="submit" class="btn-stamp">Save the card</button>
+            <a href="{{ url_for('main.book_detail', book_id=book.id) }}" class="btn-line">{{ _('Cancel') }}</a>
+            <button type="submit" class="btn-stamp">{{ _('Save the card') }}</button>
         </div>
     </form>
 </div>
@@ -153,7 +152,7 @@
     var shown = document.getElementById('rating-display');
     slider.addEventListener('input', function () {
         hidden.value = slider.value;
-        shown.textContent = slider.value;
+        shown.textContent = slider.value.replace('.', {{ (0.5|dec)[1]|tojson }});
     });
     document.getElementById('clear-rating').addEventListener('click', function () {
         hidden.value = '';

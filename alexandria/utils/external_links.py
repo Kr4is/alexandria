@@ -2,6 +2,8 @@
 import re
 from urllib.parse import quote, quote_plus
 
+from flask_babel import gettext
+
 
 def _clean_isbn(value):
     cleaned = re.sub(r'[^0-9Xx]', '', str(value or ''))
@@ -36,9 +38,9 @@ def external_links(book):
         if query:
             q = quote_plus(query)
             links += [
-                {'label': 'Open Library (search)', 'url': f'https://openlibrary.org/search?q={q}',
+                {'label': gettext('%(site)s (search)', site='Open Library'), 'url': f'https://openlibrary.org/search?q={q}',
                  'icon_hint': 'openlibrary'},
-                {'label': 'Goodreads (search)', 'url': f'https://www.goodreads.com/search?q={q}',
+                {'label': gettext('%(site)s (search)', site='Goodreads'), 'url': f'https://www.goodreads.com/search?q={q}',
                  'icon_hint': 'goodreads'},
             ]
     return links

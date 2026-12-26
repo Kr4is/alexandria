@@ -1,8 +1,6 @@
 {#- Shared pieces of the Circulation Record look (see docs/DESIGN.md).
     Import with: {% from '_macros.html' import cover, stamp, rec, status_tag, stars, dater with context %} -#}
 
-{% set STATUS_LABELS = {'reading': 'Reading', 'finished': 'Finished', 'tbr': 'To read', 'paused': 'Paused', 'dnf': 'Did not finish', 'past': 'Read before'} %}
-
 {#- A cover that silently fails over: 1x1 pixels and Google's 128x170
     "image not available" card count as missing. The fallback provider is
     tried once; after that the <img> is removed so the typed placeholder
@@ -46,20 +44,20 @@
 {#- An ink stamp. kind: started (violet) | finished (red) | returned (black).
     `date` is a datetime or None; size: xs | sm | med | big. -#}
 {% macro stamp(kind, date=None, size='sm', label=None, rotate=None, class='') %}
-{% set ev = label or {'started': 'Started', 'finished': 'Finished', 'returned': 'Returned unread'}[kind] %}
+{% set ev = label or {'started': _('Started'), 'finished': _('Finished'), 'returned': _('Returned unread')}[kind] %}
 <span class="stamp {{ kind }} {{ size }} {{ class }}"{% if rotate is not none %} style="--r: {{ rotate }}deg"{% endif %}>
     <span class="ev">{{ ev }}</span>
-    {% if date %}<span class="dt">{{ date.strftime('%d %b %Y')|upper }}</span>{% endif %}
+    {% if date %}<span class="dt">{{ date|stampdate }}</span>{% endif %}
 </span>
 {% endmacro %}
 
 {% macro status_tag(status, class='') %}
-<span class="status-tag stock-{{ status }} {{ class }}">{{ STATUS_LABELS.get(status, status) }}</span>
+<span class="status-tag stock-{{ status }} {{ class }}">{{ status_label(status) }}</span>
 {% endmacro %}
 
 {#- Rating as figures, never as decorative stars: "4.5 / 5". -#}
 {% macro stars(value) %}
-{% if value %}<span class="rating">{{ '%g'|format(value) }}<span aria-hidden="true"> / 5</span><span class="sr-only"> out of 5</span></span>{% endif %}
+{% if value %}<span class="rating">{{ value|dec }}<span aria-hidden="true"> / 5</span><span class="sr-only"> {{ _('out of 5') }}</span></span>{% endif %}
 {% endmacro %}
 
 {#- One book as an index card linking to its record.
@@ -71,11 +69,11 @@
         <div class="rec-body">
             {% if show_status %}{{ status_tag(book.status, class='rec-status') }}{% endif %}
             <h3 class="h4">{{ book.title }}</h3>
-            <p class="a m-0">{{ book.authors or 'Author not recorded' }}</p>
+            <p class="a m-0">{{ book.authors or _('Author not recorded') }}</p>
             <p class="t m-0">
-                {%- if book.page_count %}{{ book.page_count }} pp{% endif -%}
+                {%- if book.page_count %}{{ _('%(n)s pp', n=book.page_count) }}{% endif -%}
                 {%- if book.page_count and book.personal_rating %} · {% endif -%}
-                {%- if book.personal_rating %}{{ '%g'|format(book.personal_rating) }} / 5{% endif -%}
+                {%- if book.personal_rating %}{{ book.personal_rating|dec }} / 5{% endif -%}
             </p>
         </div>
     </a>
@@ -94,23 +92,23 @@
 {#- The rubber-band dater. `d` is a date/datetime. -#}
 {% macro dater(d, class='') %}
 <div class="dater {{ class }}" aria-hidden="true" data-dater>
-    <div class="band"><b>{{ d.strftime('%d') }}</b><small>Day</small></div>
-    <div class="band"><b>{{ d.strftime('%b')|upper }}</b><small>Month</small></div>
-    <div class="band"><b>{{ d.strftime('%Y') }}</b><small>Year</small></div>
+    <div class="band"><b>{{ d.strftime('%d') }}</b><small>{{ _('Day') }}</small></div>
+    <div class="band"><b>{{ d|shortmonth }}</b><small>{{ _('Month') }}</small></div>
+    <div class="band"><b>{{ d.strftime('%Y') }}</b><small>{{ _('Year') }}</small></div>
 </div>
 {% endmacro %}
 
 {#- Key to the inks and card stocks. -#}
 {% macro legend(class='') %}
-<div class="legend {{ class }}" aria-label="What the inks and card colours mean">
-    <span class="ink-started"><i></i><span class="text-type">Violet ink: started</span></span>
-    <span class="ink-finished"><i></i><span class="text-type">Red ink: finished</span></span>
-    <span><i></i>Black ink: returned unread</span>
-    <span><i class="chip stock-reading"></i>Reading</span>
-    <span><i class="chip stock-finished"></i>Finished</span>
-    <span><i class="chip stock-tbr"></i>To read</span>
-    <span><i class="chip stock-paused"></i>Paused</span>
-    <span><i class="chip stock-dnf"></i>Did not finish</span>
-    <span><i class="chip stock-past"></i>Read before</span>
+<div class="legend {{ class }}" aria-label="{{ _('What the inks and card colours mean') }}">
+    <span class="ink-started"><i></i><span class="text-type">{{ _('Violet ink: started') }}</span></span>
+    <span class="ink-finished"><i></i><span class="text-type">{{ _('Red ink: finished') }}</span></span>
+    <span><i></i>{{ _('Black ink: returned unread') }}</span>
+    <span><i class="chip stock-reading"></i>{{ status_label('reading') }}</span>
+    <span><i class="chip stock-finished"></i>{{ status_label('finished') }}</span>
+    <span><i class="chip stock-tbr"></i>{{ status_label('tbr') }}</span>
+    <span><i class="chip stock-paused"></i>{{ status_label('paused') }}</span>
+    <span><i class="chip stock-dnf"></i>{{ status_label('dnf') }}</span>
+    <span><i class="chip stock-past"></i>{{ status_label('past') }}</span>
 </div>
 {% endmacro %}

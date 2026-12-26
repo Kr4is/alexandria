@@ -1,0 +1,1836 @@
+# Galician interface of Alexandria. See "Languages" in docs/ARCHITECTURE.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: Alexandria 1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-26 14:52+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: gl\n"
+"Language-Team: gl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Reading"
+msgstr "Lendo"
+
+msgctxt "many"
+msgid "Finished"
+msgstr "Rematados"
+
+msgid "Finished"
+msgstr "Rematado"
+
+msgid "To read"
+msgstr "Por ler"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Did not finish"
+msgstr "Sen rematar"
+
+msgctxt "many"
+msgid "Read before"
+msgstr "Lidos antes"
+
+msgid "Read before"
+msgstr "Lido antes"
+
+msgid "Paper"
+msgstr "Papel"
+
+msgid "Paperback"
+msgstr "Tapa branda"
+
+msgid "Hardcover"
+msgstr "Tapa dura"
+
+msgid "Ebook"
+msgstr "Libro electrónico"
+
+msgid "Audiobook"
+msgstr "Audiolibro"
+
+msgid "Invalid username or password"
+msgstr "Usuario ou contrasinal incorrectos"
+
+msgid "This volume is already in your collection."
+msgstr "Este libro xa está na túa colección."
+
+msgid "Volume added to your collection."
+msgstr "Libro engadido á túa colección."
+
+msgid "Could not retrieve volume details from the archives."
+msgstr "Non se puideron obter os datos do libro."
+
+msgid "Could not find that ISBN in the archives."
+msgstr "Non se atopou ese ISBN nos catálogos."
+
+msgid "Checked out: now reading."
+msgstr "En préstamo: xa o estás a ler."
+
+msgid "Stamped finished."
+msgstr "Selado como rematado."
+
+msgid "Filed under to read."
+msgstr "Arquivado en «Por ler»."
+
+msgid "Reading paused."
+msgstr "Lectura en pausa."
+
+msgid "Returned unread."
+msgstr "Devolto sen ler."
+
+msgid "Filed as read before."
+msgstr "Arquivado en «Lidos antes»."
+
+msgid "Status updated."
+msgstr "Estado actualizado."
+
+#, python-format
+msgid "Bookmark moved to page %(page)s."
+msgstr "Marcapáxinas movido á páxina %(page)s."
+
+msgid "That page number does not look right."
+msgstr "Ese número de páxina non parece correcto."
+
+msgid "Book details updated successfully."
+msgstr "Ficha actualizada."
+
+msgid "Withdrawn from the library."
+msgstr "Retirado da biblioteca."
+
+msgid "Could not reach Google Books. Check your network connection."
+msgstr "Non se puido contactar con Google Books. Comproba a túa conexión."
+
+msgid "Recently added"
+msgstr "Engadidos hai pouco"
+
+msgid "Recently finished"
+msgstr "Rematados hai pouco"
+
+msgid "Highest rated"
+msgstr "Mellor valorados"
+
+msgid "Longest first"
+msgstr "Máis longos primeiro"
+
+msgid "Shortest first"
+msgstr "Máis curtos primeiro"
+
+msgid "Title A–Z"
+msgstr "Título A–Z"
+
+msgid "Title Z–A"
+msgstr "Título Z–A"
+
+msgid "Invalid date format for Date Added"
+msgstr "A data de alta non é válida"
+
+msgid "Invalid date format for Date Finished"
+msgstr "A data de fin non é válida"
+
+msgid "Rating must be between 1 and 5"
+msgstr "A valoración debe estar entre 1 e 5"
+
+msgid "Invalid rating value"
+msgstr "A valoración non é válida"
+
+msgid "Invalid date format for Date Started"
+msgstr "A data de inicio non é válida"
+
+msgid "Invalid page number"
+msgstr "O número de páxina non é válido"
+
+msgid "Unknown format"
+msgstr "Formato descoñecido"
+
+msgid "Shelves list is too long (200 characters max)"
+msgstr "A lista de andeis é longa de máis (máximo 200 caracteres)"
+
+msgid "Reading now"
+msgstr "Lendo agora"
+
+msgid "On the list"
+msgstr "Na lista"
+
+msgid "Set aside"
+msgstr "Apartado"
+
+msgid "On the shelf"
+msgstr "No andel"
+
+msgid "Pages"
+msgstr "Páxinas"
+
+msgid "Day reading"
+msgid_plural "Days reading"
+msgstr[0] "Día lendo"
+msgstr[1] "Días lendo"
+
+msgid "Pages / day"
+msgstr "Páxinas / día"
+
+#, python-format
+msgid "Finished %(year)s"
+msgstr "Rematado %(year)s"
+
+msgid "Published"
+msgstr "Publicado"
+
+#, python-format
+msgid "rated %(rating)s/5"
+msgstr "valorado con %(rating)s/5"
+
+#, python-format
+msgid "%(n)s pages"
+msgstr "%(n)s páxinas"
+
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] "%(num)s día"
+msgstr[1] "%(num)s días"
+
+#, python-format
+msgid "%(n)s pages/day"
+msgstr "%(n)s páxinas/día"
+
+#, python-format
+msgid "by %(author)s"
+msgstr "de %(author)s"
+
+msgid "Circulation record"
+msgstr "Ficha de préstamo"
+
+msgid "Started"
+msgstr "Comezado"
+
+msgid "Returned unread"
+msgstr "Devolto sen ler"
+
+msgid "My rating"
+msgstr "A miña nota"
+
+msgid "Public"
+msgstr "Público"
+
+msgid "Public rating"
+msgstr "Nota do público"
+
+msgid "Date slip"
+msgstr "Folla de datas"
+
+msgid "A personal library"
+msgstr "Unha biblioteca persoal"
+
+msgid "Books on file"
+msgstr "Libros en catálogo"
+
+msgid "Out now"
+msgstr "En préstamo"
+
+#, python-format
+msgid "Finished in %(year)s"
+msgstr "Rematados en %(year)s"
+
+#, python-format
+msgid "Pages in %(year)s"
+msgstr "Páxinas en %(year)s"
+
+#, python-format
+msgid "%(site)s (search)"
+msgstr "%(site)s (busca)"
+
+#, python-format
+msgid "“%(title)s” will be stamped finished with today’s date."
+msgstr "«%(title)s» quedará selado como rematado coa data de hoxe."
+
+#, python-format
+msgid ""
+"“%(title)s” will be withdrawn and its record removed. This cannot be "
+"undone."
+msgstr "«%(title)s» retirarase e a súa ficha borrarase. Non se pode desfacer."
+
+msgid "Book found."
+msgstr "Libro atopado."
+
+msgid "Lookup finished."
+msgstr "Busca rematada."
+
+msgid "Lookup failed"
+msgstr "A busca fallou"
+
+msgid "The archives did not answer. Check your connection and try again."
+msgstr "Os catálogos non responderon. Comproba a túa conexión e téntao de novo."
+
+#, python-format
+msgid "%(n)s added"
+msgstr "%(n)s engadidos"
+
+#, python-format
+msgid "%(n)s already in library"
+msgstr "%(n)s xa na biblioteca"
+
+#, python-format
+msgid "%(n)s not found"
+msgstr "%(n)s sen atopar"
+
+msgid "Filed"
+msgstr "Arquivado"
+
+msgid "In your library"
+msgstr "Na túa biblioteca"
+
+msgid "Not found"
+msgstr "Non atopado"
+
+msgid "Not an ISBN"
+msgstr "Non é un ISBN"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Undo"
+msgstr "Desfacer"
+
+#, python-format
+msgid "Undo: withdraw %(title)s"
+msgstr "Desfacer: retirar %(title)s"
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "Withdrawn"
+msgstr "Retirado"
+
+#, python-format
+msgid "%(title)s was removed. Scan it again to re-file it."
+msgstr "%(title)s retirouse. Escanéao de novo para volver arquivalo."
+
+#, python-format
+msgid "%(title)s withdrawn."
+msgstr "%(title)s, retirado."
+
+msgid "Could not undo. Try again."
+msgstr "Non se puido desfacer. Téntao de novo."
+
+msgid "Reading…"
+msgstr "Lendo…"
+
+#, python-format
+msgid "Filed %(title)s"
+msgstr "Arquivado: %(title)s"
+
+#, python-format
+msgid "%(title)s is already in your library"
+msgstr "%(title)s xa está na túa biblioteca"
+
+#, python-format
+msgid "ISBN %(isbn)s not found"
+msgstr "ISBN %(isbn)s non atopado"
+
+msgid "Done"
+msgstr "Feito"
+
+msgid "The archives did not answer. Scan it again."
+msgstr "Os catálogos non responderon. Escanéao de novo."
+
+msgid "Start camera"
+msgstr "Acender a cámara"
+
+msgid "Batch mode"
+msgstr "Modo en serie"
+
+msgid "Looking for a barcode"
+msgstr "Buscando un código de barras"
+
+msgid "Keep scanning: each book is filed as soon as it is read."
+msgstr "Segue escaneando: cada libro arquívase en canto se le o seu código."
+
+msgid ""
+"Hold the barcode on the back cover inside the frame. The one starting 978"
+" or 979."
+msgstr "Encadra o código de barras da contraportada. O que comeza por 978 ou 979."
+
+msgid "Scan another"
+msgstr "Escanear outro"
+
+msgid "Barcode read"
+msgstr "Código lido"
+
+msgid "Camera blocked"
+msgstr "Cámara bloqueada"
+
+msgid ""
+"Allow camera access for this site in your browser settings, then try "
+"again. You can still type the ISBN or take a photo."
+msgstr ""
+"Permite o acceso á cámara para este sitio nos axustes do navegador e "
+"téntao de novo. Tamén podes escribir o ISBN ou facer unha foto."
+
+msgid "No camera found"
+msgstr "Non se atopou ningunha cámara"
+
+msgid ""
+"This device has no usable camera. Take a photo of the barcode or type the"
+" ISBN."
+msgstr ""
+"Este dispositivo non ten unha cámara que se poida usar. Fai unha foto do "
+"código de barras ou escribe o ISBN."
+
+msgid "Scanner not loaded"
+msgstr "O lector non se cargou"
+
+msgid "The barcode reader did not load. Reload the page, or type the ISBN."
+msgstr "O lector de códigos non se cargou. Recarga a páxina ou escribe o ISBN."
+
+msgid "Camera unavailable"
+msgstr "Cámara non dispoñible"
+
+msgid "Another app may be using it. Close it and try again, or type the ISBN."
+msgstr ""
+"Pode que outra aplicación a estea a usar. Péchaa e téntao de novo, ou "
+"escribe o ISBN."
+
+msgid "Starting camera"
+msgstr "Acendendo a cámara"
+
+msgid "Waiting for permission…"
+msgstr "Agardando o permiso…"
+
+msgid "Camera on. Looking for a barcode."
+msgstr "Cámara acesa. Buscando un código de barras."
+
+msgid "Camera off"
+msgstr "Cámara apagada"
+
+msgid "Press Start camera to scan again."
+msgstr "Preme «Acender a cámara» para volver escanear."
+
+msgid "No camera access"
+msgstr "Sen acceso á cámara"
+
+msgid "Camera needs HTTPS"
+msgstr "A cámara precisa HTTPS"
+
+msgid ""
+"This browser cannot open a camera. Take a photo of the barcode or type "
+"the ISBN."
+msgstr ""
+"Este navegador non pode abrir unha cámara. Fai unha foto do código de "
+"barras ou escribe o ISBN."
+
+msgid ""
+"Browsers only allow the camera on pages served over HTTPS. Open this site"
+" through its HTTPS address, or take a photo or type the ISBN below."
+msgstr ""
+"Os navegadores só permiten a cámara en páxinas servidas por HTTPS. Abre "
+"este sitio no seu enderezo HTTPS, fai unha foto ou escribe o ISBN aquí "
+"abaixo."
+
+msgid "Paused while the page was hidden."
+msgstr "Detívose ao agochar a páxina."
+
+msgid "Reading photo"
+msgstr "Lendo a foto"
+
+msgid "One moment…"
+msgstr "Un momento…"
+
+msgid "No ISBN in that photo"
+msgstr "Non hai ningún ISBN nesa foto"
+
+msgid ""
+"Take it again closer, flat and in good light, with the whole barcode in "
+"view. Or type the number."
+msgstr ""
+"Repítea máis de preto, en plano e con boa luz, co código enteiro á vista."
+" Ou escribe o número."
+
+msgid "Could not read that photo"
+msgstr "Non se puido ler esa foto"
+
+msgid "Try another photo, or type the ISBN."
+msgstr "Proba con outra foto ou escribe o ISBN."
+
+msgid "Not on the shelves"
+msgstr "Non está no andel"
+
+msgid "Call no."
+msgstr "Sinatura"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Not found · 404"
+msgstr "Non atopado · 404"
+
+msgid "Error 404"
+msgstr "Erro 404"
+
+msgid "This volume isn't on the shelf"
+msgstr "Este libro non está no andel"
+
+msgid ""
+"That page was never catalogued, or it has moved. Head back to the "
+"collection and find the book from there."
+msgstr ""
+"Esa páxina nunca se catalogou ou cambiou de sitio. Volve á colección e "
+"busca o libro desde alí."
+
+msgid "Back to the collection"
+msgstr "Volver á colección"
+
+msgid "Something went wrong"
+msgstr "Algo fallou"
+
+msgid "Out of order"
+msgstr "Fóra de servizo"
+
+msgid "Error 500"
+msgstr "Erro 500"
+
+msgid "A book slipped off the shelf"
+msgstr "Caeu un libro do andel"
+
+msgid ""
+"That one is on us, not you. Give it a moment and try again. If it keeps "
+"happening, check the server logs."
+msgstr ""
+"É culpa nosa, non túa. Agarda un momento e téntao de novo. Se segue a "
+"pasar, revisa os rexistros do servidor."
+
+msgid "out of 5"
+msgstr "de 5"
+
+msgid "Author not recorded"
+msgstr "Autoría sen rexistrar"
+
+#, python-format
+msgid "%(n)s pp"
+msgstr "%(n)s páxs."
+
+msgid "Day"
+msgstr "Día"
+
+msgid "Month"
+msgstr "Mes"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "What the inks and card colours mean"
+msgstr "Que significan as tintas e as cores das fichas"
+
+msgid "Violet ink: started"
+msgstr "Tinta violeta: comezado"
+
+msgid "Red ink: finished"
+msgstr "Tinta vermella: rematado"
+
+msgid "Black ink: returned unread"
+msgstr "Tinta negra: devolto sen ler"
+
+msgid "That is not an ISBN"
+msgstr "Iso non é un ISBN"
+
+msgid ""
+"Book barcodes start with 978 or 979. Hold the barcode on the back cover "
+"inside the frame, or type the ISBN below."
+msgstr ""
+"Os códigos de barras dos libros comezan por 978 ou 979. Encadra o da "
+"contraportada ou escribe o ISBN aquí abaixo."
+
+msgid "Not in the archives"
+msgstr "Non está nos catálogos"
+
+msgid ""
+"Neither Google Books nor Open Library knows this edition. Try searching "
+"by title instead."
+msgstr ""
+"Nin Google Books nin Open Library coñecen esta edición. Proba a buscar "
+"por título."
+
+msgid "Search by title"
+msgstr "Buscar por título"
+
+msgid "Author unknown"
+msgstr "Autoría descoñecida"
+
+msgid "Open its record"
+msgstr "Abrir a súa ficha"
+
+msgid "Already catalogued, no need to add it again."
+msgstr "Xa está catalogado, non fai falta engadilo outra vez."
+
+msgid "File it under"
+msgstr "Arquivar en"
+
+msgid "Accession"
+msgstr "Dar de alta"
+
+msgid "books on file, out now and finished this year"
+msgstr "libros en catálogo, en préstamo e rematados este ano"
+
+msgid "A personal library: what is being read, what has been finished, and when."
+msgstr "Unha biblioteca persoal: que se está a ler, que se rematou e cando."
+
+msgid "Skip to content"
+msgstr "Saltar ao contido"
+
+msgid "Main"
+msgstr "Principal"
+
+msgid "Collection"
+msgstr "Colección"
+
+msgid "Stats"
+msgstr "Estatísticas"
+
+msgid "Calendar"
+msgstr "Calendario"
+
+msgid "+ Add"
+msgstr "+ Engadir"
+
+msgid " a book"
+msgstr " un libro"
+
+msgid "Log out"
+msgstr "Saír"
+
+msgid "Log in"
+msgstr "Entrar"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Dismiss"
+msgstr "Descartar"
+
+msgid "a personal library"
+msgstr "unha biblioteca persoal"
+
+msgid "Stamping"
+msgstr "Selo de"
+
+msgid "Close"
+msgstr "Pechar"
+
+msgid "Stamp it finished?"
+msgstr "Selalo como rematado?"
+
+msgid "The book will be stamped finished with today's date."
+msgstr "O libro quedará selado como rematado coa data de hoxe."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Stamp finished"
+msgstr "Selar rematado"
+
+msgid "Withdraw this book?"
+msgstr "Retirar este libro?"
+
+msgid "Its record will be removed. This cannot be undone."
+msgstr "A súa ficha borrarase. Non se pode desfacer."
+
+msgid "Withdraw"
+msgstr "Retirar"
+
+#, python-format
+msgid "Share card for %(title)s"
+msgstr "Tarxeta para compartir de %(title)s"
+
+msgid "Days to finish"
+msgstr "Días ata rematalo"
+
+msgid "Days out"
+msgstr "Días en préstamo"
+
+msgid "Pages a day"
+msgstr "Páxinas ao día"
+
+msgid "Pages left"
+msgstr "Páxinas pendentes"
+
+msgid "Length vs. library average"
+msgstr "Extensión fronte á media da biblioteca"
+
+msgid "longer"
+msgstr "máis longo"
+
+msgid "shorter"
+msgstr "máis curto"
+
+msgid "on par"
+msgstr "similar"
+
+msgid "Estimated reading time"
+msgstr "Tempo de lectura estimado"
+
+msgid "Year read"
+msgstr "Ano de lectura"
+
+msgid "Call number"
+msgstr "Sinatura"
+
+#, python-format
+msgid "Cover of %(title)s"
+msgstr "Portada de %(title)s"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Subjects"
+msgstr "Materias"
+
+msgid "Shelves"
+msgstr "Andeis"
+
+msgid "Reading progress"
+msgstr "Progreso de lectura"
+
+#, python-format
+msgid "stopped at page %(page)s of %(total)s"
+msgstr "abandonado na páxina %(page)s de %(total)s"
+
+#, python-format
+msgid "page %(page)s of %(total)s"
+msgstr "páxina %(page)s de %(total)s"
+
+#, python-format
+msgid "Progress in %(title)s"
+msgstr "Progreso en %(title)s"
+
+#, python-format
+msgid "Log a page · stamps %(date)s"
+msgstr "Anotar páxina · sela %(date)s"
+
+msgid "One page back"
+msgstr "Unha páxina atrás"
+
+msgid "One page forward"
+msgstr "Unha páxina adiante"
+
+msgid "Ten pages forward"
+msgstr "Dez páxinas adiante"
+
+msgid "Stamp page"
+msgstr "Selar páxina"
+
+msgid "Filed under to read. Not out yet."
+msgstr "Arquivado en «Por ler». Aínda non saíu."
+
+msgid "Read before this record began. No dates, no stamps."
+msgstr "Lido antes de que comezase este rexistro. Sen datas nin selos."
+
+msgid "No dates stamped yet."
+msgstr "Aínda non hai datas seladas."
+
+msgid "Added to the library"
+msgstr "Engadido á biblioteca"
+
+#, python-format
+msgid "Paused at page %(page)s"
+msgstr "En pausa na páxina %(page)s"
+
+#, python-format
+msgid "out %(num)s day"
+msgid_plural "out %(num)s days"
+msgstr[0] "%(num)s día en préstamo"
+msgstr[1] "%(num)s días en préstamo"
+
+#, python-format
+msgid "Returned unread at page %(page)s"
+msgstr "Devolto sen ler na páxina %(page)s"
+
+msgid "Manage this book"
+msgstr "Xestionar este libro"
+
+msgid "Check out · start reading"
+msgstr "Sacar · comezar a ler"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Return unread"
+msgstr "Devolver sen ler"
+
+msgid "Resume reading"
+msgstr "Retomar a lectura"
+
+msgid "Check out again"
+msgstr "Volver sacar"
+
+msgid "File under to read"
+msgstr "Arquivar en «Por ler»"
+
+msgid "Read again"
+msgstr "Reler"
+
+msgid "Edit record"
+msgstr "Editar ficha"
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Private · only you see these"
+msgstr "Privado · só ti o ves"
+
+msgid "About the book"
+msgstr "Sobre o libro"
+
+msgid "Read the full description"
+msgstr "Ler a descrición completa"
+
+msgid "No description on record for this book."
+msgstr "Este libro non ten descrición rexistrada."
+
+msgid "This book in numbers"
+msgstr "Este libro en cifras"
+
+msgid "My rating vs. public"
+msgstr "A miña nota fronte á do público"
+
+msgid "Elsewhere"
+msgstr "Noutros catálogos"
+
+msgid "(opens in a new tab)"
+msgstr "(ábrese noutra lapela)"
+
+msgid "No catalogue references for this book."
+msgstr "Este libro non ten referencias noutros catálogos."
+
+msgid "Share this record"
+msgstr "Compartir esta ficha"
+
+msgid "Show less"
+msgstr "Amosar menos"
+
+#, python-format
+msgid "Every book started and finished in %(month)s, stamped on its day."
+msgstr "Todos os libros comezados e rematados en %(month)s, selados no seu día."
+
+msgid "Every book started and finished, stamped on its day."
+msgstr "Todos os libros comezados e rematados, selados no seu día."
+
+msgid ""
+"Every start stamped in violet, every finish in red, on the day it "
+"happened."
+msgstr ""
+"Cada comezo selado en violeta e cada final en vermello, no día en que "
+"ocorreu."
+
+msgid "Previous month"
+msgstr "Mes anterior"
+
+msgid "Next month"
+msgstr "Mes seguinte"
+
+msgid "Jump to"
+msgstr "Ir a"
+
+#, python-format
+msgid "Months of %(year)s"
+msgstr "Meses de %(year)s"
+
+#, python-format
+msgid "%(started)s started, %(finished)s finished"
+msgstr "%(started)s comezados, %(finished)s rematados"
+
+msgctxt "initial"
+msgid "S"
+msgstr "C"
+
+msgctxt "initial"
+msgid "F"
+msgstr "R"
+
+msgid "Stamps per month"
+msgstr "Selos ao mes"
+
+#, python-format
+msgid "Summary for %(month)s"
+msgstr "Resumo de %(month)s"
+
+msgctxt "many"
+msgid "Started"
+msgstr "Comezados"
+
+msgid "Active days"
+msgstr "Días con actividade"
+
+#, python-format
+msgid "Nothing was started or finished in %(month)s."
+msgstr "En %(month)s non se comezou nin se rematou nada."
+
+msgid "Today,"
+msgstr "Hoxe,"
+
+#, python-format
+msgid "%(month)s, day by day"
+msgstr "%(month)s, día a día"
+
+msgid "Stamped finished"
+msgstr "Selados como rematados"
+
+#, python-format
+msgid "%(n)s in %(month)s"
+msgstr "%(n)s en %(month)s"
+
+msgid "Nothing stamped yet"
+msgstr "Aínda non hai selos"
+
+msgid ""
+"Start a book and the day lands here in violet ink; finish it and that day"
+" gets a red stamp."
+msgstr ""
+"Comeza un libro e o día aparecerá aquí en tinta violeta; remátao e ese "
+"día levará un selo vermello."
+
+msgid "Go to the collection"
+msgstr "Ir á colección"
+
+msgid "On the wish list"
+msgstr "Na lista de desexos"
+
+msgid "Set aside for now"
+msgstr "Apartado por agora"
+
+msgid "Read in the past, no dates"
+msgstr "Lido hai tempo, sen datas"
+
+#, python-format
+msgid "Edit %(title)s"
+msgstr "Editar %(title)s"
+
+msgid "Back to the book"
+msgstr "Volver ao libro"
+
+msgid "Catalogue card"
+msgstr "Ficha de catálogo"
+
+msgid "No."
+msgstr "N.º"
+
+msgid "Your reading"
+msgstr "A túa lectura"
+
+msgid "Date started"
+msgstr "Data de inicio"
+
+msgid "Stamped when you start reading."
+msgstr "Sélase cando comezas a ler."
+
+msgid "Date finished"
+msgstr "Data de fin"
+
+msgid "When the last page was turned."
+msgstr "O día en que pasaches a última páxina."
+
+msgid "Not specified"
+msgstr "Sen especificar"
+
+msgid "Current page"
+msgstr "Páxina actual"
+
+#, python-format
+msgid "of %(total)s"
+msgstr "de %(total)s"
+
+msgid "Finished books are always saved at the last page."
+msgstr "Os libros rematados gárdanse sempre na última páxina."
+
+msgid "Verdict"
+msgstr "Veredicto"
+
+msgid "Rating, 1 to 5"
+msgstr "Valoración, de 1 a 5"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Move the slider to rate; clear to leave it unrated."
+msgstr "Move o control para valorar; bórrao para deixalo sen nota."
+
+msgid "Private notes"
+msgstr "Notas privadas"
+
+msgid "Only you see these."
+msgstr "Só as ves ti."
+
+msgid "Never shown to visitors or in public exports."
+msgstr "Nunca se amosan ás visitas nin nas exportacións públicas."
+
+msgid "Filing"
+msgstr "Arquivo"
+
+msgid "e.g. Favourites, Lent to Ana"
+msgstr "p. ex. Favoritos, Prestados a Ana"
+
+msgid "Comma-separated. Each one becomes a shelf you can share."
+msgstr "Separados por comas. Cada un convértese nun andel que podes compartir."
+
+msgid "Date added to the library"
+msgstr "Data de alta na biblioteca"
+
+msgid "On:"
+msgstr "O:"
+
+msgid "Save the card"
+msgstr "Gardar a ficha"
+
+#, python-format
+msgid ""
+"One reader's library: %(all)s on file, %(reading)s out now and "
+"%(finished)s finished."
+msgstr ""
+"A biblioteca dunha persoa: %(all)s en catálogo, %(reading)s en préstamo e"
+" %(finished)s rematados."
+
+#, python-format
+msgid "%(num)s book"
+msgid_plural "%(num)s books"
+msgstr[0] "%(num)s libro"
+msgstr[1] "%(num)s libros"
+
+#, python-format
+msgid "Pull the record for %(title)s"
+msgstr "Sacar a ficha de %(title)s"
+
+msgid "Added"
+msgstr "Engadido"
+
+msgid "Paused at"
+msgstr "En pausa en"
+
+msgid "Stopped at"
+msgstr "Abandonado en"
+
+#, python-format
+msgid "p. %(page)s of %(total)s"
+msgstr "páx. %(page)s de %(total)s"
+
+msgid "Not recorded"
+msgstr "Sen rexistrar"
+
+msgid "Private note · owner only"
+msgstr "Nota privada · só ti"
+
+msgid "Start reading"
+msgstr "Comezar a ler"
+
+msgid "Resume"
+msgstr "Retomar"
+
+msgid "Previous"
+msgstr "Anterior"
+
+#, python-format
+msgid "Page %(n)s"
+msgstr "Páxina %(n)s"
+
+msgid "Next"
+msgstr "Seguinte"
+
+msgid "Filed under"
+msgstr "Arquivado en"
+
+msgid "Shelf"
+msgstr "Andel"
+
+#, python-format
+msgid "%(n)s to go"
+msgstr "quedan %(n)s"
+
+msgid "Page count not recorded"
+msgstr "Número de páxinas sen rexistrar"
+
+msgid "Out since"
+msgstr "En préstamo desde"
+
+msgid "Left"
+msgstr "Quedan"
+
+msgid "Pull card"
+msgstr "Sacar ficha"
+
+msgid "Return card"
+msgstr "Gardar ficha"
+
+msgid "Finish · stamp red"
+msgstr "Rematar · selo vermello"
+
+msgid "Pace"
+msgstr "Ritmo"
+
+#, python-format
+msgid "%(n)s pages a day"
+msgstr "%(n)s páxinas ao día"
+
+#, python-format
+msgid "%(pages)s pages · about %(days)s days at this pace"
+msgstr "%(pages)s páxinas · uns %(days)s días a este ritmo"
+
+msgid "Book pocket"
+msgstr "Peto do libro"
+
+msgid "The roll · circulation record"
+msgstr "O rexistro · ficha de préstamo"
+
+#, python-format
+msgid "Today, %(date)s"
+msgstr "Hoxe, %(date)s"
+
+msgid "the collection"
+msgstr "a colección"
+
+msgid ""
+"Today's date on the dater. Every page you log and every book you start or"
+" finish below is stamped with it."
+msgstr ""
+"A data de hoxe no datador. Cada páxina que anotes e cada libro que "
+"comeces ou remates aquí abaixo leva ese selo."
+
+#, python-format
+msgid ""
+"One reader's library, kept as a circulation record: %(all)s on file, "
+"%(reading)s out now."
+msgstr ""
+"A biblioteca dunha persoa, levada como unha ficha de préstamo: %(all)s en"
+" catálogo, %(reading)s en préstamo."
+
+msgid "The drawers"
+msgstr "Os caixóns"
+
+msgid "The shelves are bare."
+msgstr "Os andeis están baleiros."
+
+msgid "Every library starts with one book."
+msgstr "Toda biblioteca comeza cun libro."
+
+msgid "Add your first book"
+msgstr "Engadir o teu primeiro libro"
+
+msgid "Pull a card to hold its record · Esc to return it"
+msgstr "Saca unha ficha para ver o seu rexistro · Esc para gardala"
+
+msgid "Nothing is out right now."
+msgstr "Agora mesmo non hai nada en préstamo."
+
+msgid "Start one from the to-read drawer, or add a new book."
+msgstr "Comeza un do caixón «Por ler» ou engade un libro novo."
+
+msgid "Find a book to start"
+msgstr "Buscar un libro para comezar"
+
+#, python-format
+msgid "%(num)s book waits in the to-read drawer below."
+msgid_plural "%(num)s books wait in the to-read drawer below."
+msgstr[0] "%(num)s libro agarda no caixón «Por ler», aquí abaixo."
+msgstr[1] "%(num)s libros agardan no caixón «Por ler», aquí abaixo."
+
+msgid "Results"
+msgstr "Resultados"
+
+msgid "Filter by status"
+msgstr "Filtrar por estado"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Search the collection"
+msgstr "Buscar na colección"
+
+msgid "Title or author"
+msgstr "Título ou autoría"
+
+msgid "Borges, Dune…"
+msgstr "Borges, Dune…"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "More filters"
+msgstr "Máis filtros"
+
+msgid "All statuses"
+msgstr "Todos os estados"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Any category"
+msgstr "Calquera categoría"
+
+msgid "Author"
+msgstr "Autoría"
+
+msgid "Any author"
+msgstr "Calquera autoría"
+
+msgid "Year finished"
+msgstr "Ano de fin"
+
+msgid "Any year"
+msgstr "Calquera ano"
+
+msgid "Rating"
+msgstr "Valoración"
+
+msgid "Any rating"
+msgstr "Calquera valoración"
+
+#, python-format
+msgid "%(n)s / 5 and up"
+msgstr "%(n)s / 5 ou máis"
+
+msgid "Pulled"
+msgstr "Atopados"
+
+msgid "Search results pages"
+msgstr "Páxinas de resultados"
+
+msgid "No card matches."
+msgstr "Ningunha ficha coincide."
+
+msgid "No book matches these filters."
+msgstr "Ningún libro coincide con estes filtros."
+
+msgid "Clear filters"
+msgstr "Quitar filtros"
+
+msgid "Finished, undated"
+msgstr "Rematados, sen data"
+
+#, python-format
+msgid "All %(n)s finished books"
+msgstr "Os %(n)s libros rematados"
+
+msgid "Finished books pages"
+msgstr "Páxinas de libros rematados"
+
+#, python-format
+msgid "All %(n)s in this drawer"
+msgstr "Os %(n)s deste caixón"
+
+#, python-format
+msgid "All %(n)s books read before"
+msgstr "Os %(n)s libros lidos antes"
+
+#, python-format
+msgid "%(year)s on the roll"
+msgstr "%(year)s no rexistro"
+
+msgid "Full stats"
+msgstr "Todas as estatísticas"
+
+msgid "Pages finished"
+msgstr "Páxinas rematadas"
+
+msgid "Average rating"
+msgstr "Nota media"
+
+#, python-format
+msgid "%(num)s book stamped finished so far in %(year)s, %(pages)s pages in all."
+msgid_plural "%(num)s books stamped finished so far in %(year)s, %(pages)s pages in all."
+msgstr[0] ""
+"%(num)s libro selado como rematado no que vai de %(year)s, %(pages)s "
+"páxinas en total."
+msgstr[1] ""
+"%(num)s libros selados como rematados no que vai de %(year)s, %(pages)s "
+"páxinas en total."
+
+msgid "No books finished yet this year."
+msgstr "Aínda non remataches ningún libro este ano."
+
+msgid "The collection by status"
+msgstr "A colección por estado"
+
+msgid "Private collection"
+msgstr "Colección privada"
+
+msgid "Library card"
+msgstr "Carné de biblioteca"
+
+msgid ""
+"Browsing is open to everyone. Adding, editing and withdrawing books is "
+"for the librarian only."
+msgstr ""
+"Calquera pode curiosear. Engadir, editar e retirar libros é cousa do "
+"bibliotecario."
+
+msgid "Username"
+msgstr "Usuario"
+
+msgid "Password"
+msgstr "Contrasinal"
+
+msgid "Holder"
+msgstr "Titular"
+
+msgid "Librarian only"
+msgstr "Só bibliotecario"
+
+msgid "Scan a barcode"
+msgstr "Escanear un código de barras"
+
+msgid "Scan"
+msgstr "Escanear"
+
+msgid "Read the barcode on the back cover"
+msgstr "Le o código de barras da contraportada"
+
+msgid ""
+"Allow camera access when your browser asks. Nothing is recorded or "
+"uploaded: the barcode is read on this device."
+msgstr ""
+"Permite o acceso á cámara cando o navegador o pida. Non se grava nin se "
+"sobe nada: o código lese neste dispositivo."
+
+msgid "Stop camera"
+msgstr "Apagar a cámara"
+
+msgid "Take a photo instead"
+msgstr "Facer unha foto"
+
+msgid "Keep the camera open and file each book the moment it is read."
+msgstr "Deixa a cámara aberta e arquiva cada libro en canto se le o seu código."
+
+msgid "File every scan under"
+msgstr "Arquivar todo en"
+
+msgid ""
+"Read before is for books you read in the past: no dates, so your stats "
+"and calendar stay true. Reading now stamps today as the start date on "
+"every book."
+msgstr ""
+"«Lido antes» é para os libros que liches hai tempo: sen datas, para que "
+"as túas estatísticas e o teu calendario sigan a ser fieis. «Lendo agora» "
+"sela hoxe como data de inicio en cada libro."
+
+msgid "Filed this session"
+msgstr "Arquivados nesta sesión"
+
+msgid "Or type the ISBN"
+msgstr "Ou escribe o ISBN"
+
+msgid "10 or 13 digits. Hyphens are fine."
+msgstr "10 ou 13 díxitos. Podes poñer guións."
+
+msgid "Look up"
+msgstr "Buscar"
+
+msgid "Accessions"
+msgstr "Altas"
+
+msgid "Find a book for your shelves"
+msgstr "Busca un libro para os teus andeis"
+
+msgid "Title, author or ISBN"
+msgstr "Título, autoría ou ISBN"
+
+msgid "e.g. Dune, Ursula K. Le Guin, 9780441013593"
+msgstr "p. ex. Dune, Ursula K. Le Guin, 9780441013593"
+
+msgid "Searches Google Books. Prefixes narrow it: intitle:, inauthor:, isbn:"
+msgstr ""
+"Busca en Google Books. Con prefixos afinas máis: intitle:, inauthor:, "
+"isbn:"
+
+msgid "Point your camera at the ISBN on the back cover."
+msgstr "Apunta coa cámara ao ISBN da contraportada."
+
+msgid "Search failed"
+msgstr "A busca fallou"
+
+msgid "Archives unreachable"
+msgstr "Catálogos fóra de alcance"
+
+msgid ""
+"Google Books did not return search results. This often happens when the "
+"shared API quota is exhausted (HTTP 429) or the service is temporarily "
+"unavailable."
+msgstr ""
+"Google Books non devolveu resultados. Adoita pasar cando se esgota a cota"
+" compartida da API (HTTP 429) ou o servizo non está dispoñible por un "
+"momento."
+
+#, python-format
+msgid ""
+"Fix: create a key in %(console)s (enable the Books API), then set "
+"%(variable)s in your environment and restart the app."
+msgstr ""
+"Solución: crea unha clave en %(console)s (activa a Books API), pona en "
+"%(variable)s no teu contorno e reinicia a aplicación."
+
+#, python-format
+msgid "%(num)s result for “%(query)s”"
+msgid_plural "%(num)s results for “%(query)s”"
+msgstr[0] "%(num)s resultado para «%(query)s»"
+msgstr[1] "%(num)s resultados para «%(query)s»"
+
+msgid "Librarian access required to add books."
+msgstr "Para engadir libros cómpre acceso de bibliotecario."
+
+#, python-format
+msgid "Nothing on the shelves for “%(query)s”"
+msgstr "Non hai nada nos andeis para «%(query)s»"
+
+msgid ""
+"Try fewer words, check the spelling, or search by ISBN or author name "
+"instead."
+msgstr ""
+"Proba con menos palabras, revisa a ortografía ou busca por ISBN ou "
+"autoría."
+
+msgid "Not sure where to start? Try one of these:"
+msgstr "Non sabes por onde comezar? Proba unha destas:"
+
+msgid "Every result can be filed as reading now, to read or paused."
+msgstr "Cada resultado pódese arquivar como lendo agora, por ler ou en pausa."
+
+msgid "Full record"
+msgstr "Ficha completa"
+
+msgid "From the library"
+msgstr "Da biblioteca"
+
+msgid "/ 5 · my rating"
+msgstr "/ 5 · a miña nota"
+
+msgid "Not rated yet"
+msgstr "Aínda sen nota"
+
+msgid "Link to this page"
+msgstr "Ligazón a esta páxina"
+
+msgid "Copy link"
+msgstr "Copiar ligazón"
+
+msgid "Share"
+msgstr "Compartir"
+
+msgid "Download card"
+msgstr "Descargar tarxeta"
+
+msgid "The share card"
+msgstr "A tarxeta para compartir"
+
+msgid "1200 × 630 PNG"
+msgstr "PNG de 1200 × 630"
+
+msgid "This is the image that appears when the link is shared."
+msgstr "Esta é a imaxe que aparece ao compartir a ligazón."
+
+msgid "Link copied."
+msgstr "Ligazón copiada."
+
+msgid "Press Ctrl+C to copy the link."
+msgstr "Preme Ctrl+C para copiar a ligazón."
+
+#, python-format
+msgid "%(num)s volume on the shelf “%(name)s”."
+msgid_plural "%(num)s volumes on the shelf “%(name)s”."
+msgstr[0] "%(num)s libro no andel «%(name)s»."
+msgstr[1] "%(num)s libros no andel «%(name)s»."
+
+msgid "A shelf of the library"
+msgstr "Un andel da biblioteca"
+
+#, python-format
+msgid "%(num)s volume"
+msgid_plural "%(num)s volumes"
+msgstr[0] "%(num)s libro"
+msgstr[1] "%(num)s libros"
+
+#, python-format
+msgid "Books filed under %(name)s"
+msgstr "Libros arquivados en %(name)s"
+
+msgid "This shelf is empty"
+msgstr "Este andel está baleiro"
+
+#, python-format
+msgid ""
+"No volumes are filed under “%(name)s” yet. Add a shelf name when editing "
+"a book and it will appear here."
+msgstr ""
+"Aínda non hai libros arquivados en «%(name)s». Engade o nome dun andel ao"
+" editar un libro e aparecerá aquí."
+
+msgid "Browse the collection"
+msgstr "Ver a colección"
+
+#, python-format
+msgid ""
+"%(books)s and %(pages)s pages finished in %(year)s: pace, taste and "
+"records."
+msgstr ""
+"%(books)s e %(pages)s páxinas rematadas en %(year)s: ritmo, gustos e "
+"marcas."
+
+#, python-format
+msgid "%(books)s and %(pages)s pages finished: pace, taste and records."
+msgstr "%(books)s e %(pages)s páxinas rematadas: ritmo, gustos e marcas."
+
+#, python-format
+msgid "%(year)s in books"
+msgstr "%(year)s en libros"
+
+msgid "Unknown author"
+msgstr "Autoría descoñecida"
+
+msgid "Nothing on file yet."
+msgstr "Aínda non hai nada rexistrado."
+
+msgid "A life in books"
+msgstr "Unha vida en libros"
+
+msgid "Choose a year"
+msgstr "Elixir un ano"
+
+msgid "All time"
+msgstr "Sempre"
+
+#, python-format
+msgid "Every book stamped finished in %(year)s."
+msgstr "Todos os libros selados como rematados en %(year)s."
+
+msgid "Every book stamped finished, counted and filed."
+msgstr "Todos os libros selados como rematados, contados e arquivados."
+
+#, python-format
+msgid "No books finished in %(year)s"
+msgstr "Ningún libro rematado en %(year)s"
+
+msgid ""
+"Nothing carries a finish stamp from this year. Pick another year, or look"
+" at the whole record."
+msgstr ""
+"Nada leva selo de fin deste ano. Elixe outro ano ou mira o rexistro "
+"completo."
+
+msgid "Show all time"
+msgstr "Ver todo o rexistro"
+
+msgid "Your ledger is empty"
+msgstr "O teu rexistro está baleiro"
+
+msgid ""
+"The figures appear once a book is stamped finished. Add one to start "
+"counting."
+msgstr ""
+"As cifras aparecen cando un libro se sela como rematado. Engade un para "
+"comezar a contar."
+
+msgid "Find a book"
+msgstr "Buscar un libro"
+
+msgid "The tally"
+msgstr "O reconto"
+
+msgid "Finished of started, all time"
+msgstr "Rematados dos comezados, desde sempre"
+
+msgid "Finished of started"
+msgstr "Rematados dos comezados"
+
+msgid "Finished by format"
+msgstr "Rematados por formato"
+
+msgid "Others"
+msgstr "Outros"
+
+msgid "Finished by genre"
+msgstr "Rematados por xénero"
+
+msgid "Your average rating of books finished:"
+msgstr "A túa nota media dos libros rematados:"
+
+msgid "No ratings given to these books yet."
+msgstr "Estes libros aínda non teñen nota."
+
+msgid "Public average:"
+msgstr "Media do público:"
+
+#, python-format
+msgid "%(year)s on the roll: every start and finish, stamped on its day"
+msgstr "%(year)s no rexistro: cada comezo e cada final, selados no seu día"
+
+#, python-format
+msgid "Only %(year)s"
+msgstr "Só %(year)s"
+
+msgid "Open the calendar."
+msgstr "Abrir o calendario."
+
+msgid "Violet: started"
+msgstr "Violeta: comezado"
+
+msgid "Red: finished"
+msgstr "Vermello: rematado"
+
+msgid "Reading time counts from the day a book was started (or added)."
+msgstr ""
+"O tempo de lectura conta desde o día en que se comezou (ou se engadiu) o "
+"libro."
+
+msgid "Reading time"
+msgstr "Tempo de lectura"
+
+msgid "hrs"
+msgstr "h"
+
+msgid "estimate, about 2 min a page"
+msgstr "estimado, uns 2 min por páxina"
+
+msgid "Average pace"
+msgstr "Ritmo medio"
+
+msgid "pages a day"
+msgstr "páxinas ao día"
+
+msgid "over books with dates and page counts"
+msgstr "en libros con datas e número de páxinas"
+
+msgid "Average per book"
+msgstr "Media por libro"
+
+msgid "pages"
+msgstr "páxinas"
+
+#, python-format
+msgid "about %(num)s day each"
+msgid_plural "about %(num)s days each"
+msgstr[0] "arredor de %(num)s día cada un"
+msgstr[1] "uns %(num)s días cada un"
+
+msgid "reading time unknown"
+msgstr "tempo de lectura descoñecido"
+
+msgid "Most active month"
+msgstr "Mes máis activo"
+
+#, python-format
+msgid "%(num)s book finished"
+msgid_plural "%(num)s books finished"
+msgstr[0] "%(num)s libro rematado"
+msgstr[1] "%(num)s libros rematados"
+
+msgid "No finish dates yet."
+msgstr "Aínda non hai datas de fin."
+
+msgid "Longest streak"
+msgstr "Xeira máis longa"
+
+msgid "month"
+msgid_plural "months"
+msgstr[0] "mes"
+msgstr[1] "meses"
+
+#, python-format
+msgid "in a row, %(start)s to %(end)s"
+msgstr "seguidos, de %(start)s a %(end)s"
+
+#, python-format
+msgid "in a row, %(start)s"
+msgstr "seguido, %(start)s"
+
+msgid "Reading rhythm"
+msgstr "Ritmo de lectura"
+
+msgid "When the books were finished."
+msgstr "Cando se remataron os libros."
+
+msgid "Pages per month"
+msgstr "Páxinas por mes"
+
+msgid "Pages finished per month"
+msgstr "Páxinas rematadas por mes"
+
+msgid "No page counts recorded for these books, so there is no pace to chart."
+msgstr ""
+"Estes libros non teñen número de páxinas, así que non hai ritmo que "
+"amosar."
+
+msgid "Books finished, month by month"
+msgstr "Libros rematados, mes a mes"
+
+msgid "The lighter the month, the more books stamped finished."
+msgstr "Canto máis claro o mes, máis libros selados como rematados."
+
+msgid "Books finished per month, by year"
+msgstr "Libros rematados por mes, segundo o ano"
+
+msgid "Every book, stacked"
+msgstr "Todos os libros, amoreados"
+
+msgid "One pile per year; each volume as thick as its page count."
+msgstr "Unha morea por ano; cada libro, tan groso como o seu número de páxinas."
+
+msgid "Book piles by year"
+msgstr "Moreas de libros por ano"
+
+#, python-format
+msgid "Books finished in %(year)s, first at the bottom"
+msgstr "Libros rematados en %(year)s, o primeiro abaixo"
+
+msgid "Your taste"
+msgstr "Os teus gustos"
+
+msgid "What was read and how it was rated."
+msgstr "Que se leu e que nota levou."
+
+msgid "Your ratings vs. the public"
+msgstr "As túas notas fronte ás do público"
+
+msgid "Your average:"
+msgstr "A túa media:"
+
+msgid "You have not rated these books"
+msgstr "Non lles puxeches nota a estes libros"
+
+msgid "public average:"
+msgstr "media do público:"
+
+msgid "Books per star rating, yours against the public average"
+msgstr "Libros por estrelas, as túas notas fronte á media do público"
+
+msgid "Stars"
+msgstr "Estrelas"
+
+msgid "Yours"
+msgstr "Ti"
+
+msgid "stars"
+msgstr "estrelas"
+
+msgid "Rate a finished book to see how your taste compares."
+msgstr "Ponlle nota a un libro rematado para comparar os teus gustos."
+
+msgid "Publication decades"
+msgstr "Décadas de publicación"
+
+msgid "When the books finished were first published."
+msgstr "Cando se publicaron por primeira vez os libros rematados."
+
+msgid "Books per publication decade"
+msgstr "Libros por década de publicación"
+
+msgid "Decade"
+msgstr "Década"
+
+msgid "Books"
+msgstr "Libros"
+
+msgid "No publication years recorded for these books."
+msgstr "Estes libros non teñen ano de publicación rexistrado."
+
+msgid "Top authors"
+msgstr "Autores máis lidos"
+
+msgid "Top authors by books finished"
+msgstr "Autores con máis libros rematados"
+
+msgid "No authors recorded."
+msgstr "Non hai autores rexistrados."
+
+msgid "Genres"
+msgstr "Xéneros"
+
+msgid "Genres by books finished"
+msgstr "Xéneros por libros rematados"
+
+msgid "Genre"
+msgstr "Xénero"
+
+msgid "No categories recorded."
+msgstr "Non hai categorías rexistradas."
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid "Languages by books finished"
+msgstr "Idiomas por libros rematados"
+
+msgid "No languages recorded."
+msgstr "Non hai idiomas rexistrados."
+
+msgid "Hall of Fame"
+msgstr "Salón da fama"
+
+msgid "The record holders of the shelf."
+msgstr "Os que teñen as marcas do andel."
+
+msgid "Longest journey"
+msgstr "A viaxe máis longa"
+
+msgid "Brief encounter"
+msgstr "Breve encontro"
+
+msgid "Fastest read"
+msgstr "A lectura máis rápida"
+
+msgid "day"
+msgid_plural "days"
+msgstr[0] "día"
+msgstr[1] "días"
+
+msgid "Slowest burn"
+msgstr "A lume lento"
+
+msgid "Your highest rated"
+msgstr "A túa mellor nota"
+
+msgid "Biggest disagreement"
+msgstr "O maior desacordo"
+
+msgid "vs public"
+msgstr "fronte ao público"
+
+#, python-format
+msgid "You: %(mine)s, public: %(public)s"
+msgstr "Ti: %(mine)s, público: %(public)s"
+
+msgid "Curiosities"
+msgstr "Curiosidades"
+
+msgid "Rough, playful estimates from page counts only. Do not quote them."
+msgstr "Cálculos a ollo, a partir só do número de páxinas. Non os cites."
+
+msgid "Height of the stack"
+msgstr "Altura da morea"
+
+msgid "Ink, roughly"
+msgstr "Tinta, máis ou menos"
+
+msgid "Distance your eyes travelled"
+msgstr "Distancia que percorreron os teus ollos"
+
+msgid "Words, at about 250 a page"
+msgstr "Palabras, a unhas 250 por páxina"
+
+msgid "Export the collection"
+msgstr "Exportar a colección"
+
+msgid "A full copy of the library, for safekeeping or your own analysis."
+msgstr ""
+"Unha copia completa da biblioteca, para gardala ou analizala pola túa "
+"conta."
+
+msgid "Download CSV"
+msgstr "Descargar CSV"
+
+msgid "Download JSON"
+msgstr "Descargar JSON"
+

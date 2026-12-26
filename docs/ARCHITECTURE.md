@@ -139,6 +139,26 @@ and `services/share_card` shapes them into a card (title, author, cover,
 rating, key metrics) that the template renders as a standalone, screenshot-ready
 page.
 
+### Languages
+
+The interface is written in English and translated to Spanish and Galician with
+Flask-Babel (`alexandria/i18n.py`, catalogs in `alexandria/translations/`). Book
+data is never translated.
+
+- **Which language**: `?lang=` in the URL, then the `lang` cookie (set by the
+  switcher through `/language/<code>`), then the browser's `Accept-Language`,
+  then `DEFAULT_LOCALE`. The JSON API is always in English. The preview images
+  (`/library.png`, `/book/<id>/card.png`) are cached publicly, so they only look
+  at `?lang=`; shared links carry it when the page is not in the default language.
+- **Marking text**: `_()` and `ngettext()` in templates, `gettext()` in Python,
+  `t()` in `static/js/*.js`. Write whole sentences with placeholders, never
+  pieces glued together. The server hands each page the strings of its scripts.
+- **Dates and numbers**: use the filters `stampdate`, `longdate`, `num` and `dec`
+  rather than `strftime` or `format`.
+- **After changing text**: `make i18n`, translate the empty entries of the two
+  `messages.po`, run it again and commit both `.po` and `.mo`. The tests fail if
+  a string is untranslated or a `.mo` is stale.
+
 ## Data model
 
 ```mermaid

@@ -2,51 +2,50 @@
 {% from '_macros.html' import cover %}
 
 {% set add_statuses = [
-    ('reading', 'Reading now'),
-    ('tbr', 'To read'),
-    ('paused', 'Paused'),
-    ('past', 'Read before'),
+    ('reading', _('Reading now')),
+    ('tbr', status_label('tbr')),
+    ('paused', status_label('paused')),
+    ('past', status_label('past')),
 ] %}
 {# 'finished' is deliberately not offered: add_book_from_api_details does not set date_finished.
-   'Read before' is the home for books read in the past, with no dates. #}
+   status_label('past') is the home for books read in the past, with no dates. #}
 
-{% block title %}Accessions · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Accessions') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 <section class="acc">
     <header class="sec-head">
-        <h1>Accessions</h1>
-        <span class="count">Find a book for your shelves</span>
+        <h1>{{ _('Accessions') }}</h1>
+        <span class="count">{{ _('Find a book for your shelves') }}</span>
     </header>
 
     <form action="{{ url_for('books.search') }}" method="GET" role="search" class="acc-desk">
         <div class="field">
-            <label for="acc-q">Title, author or ISBN</label>
+            <label for="acc-q">{{ _('Title, author or ISBN') }}</label>
             <input id="acc-q" type="search" name="q" value="{{ query or '' }}" class="input acc-q"
-                placeholder="e.g. Dune, Ursula K. Le Guin, 9780441013593" autocomplete="off" aria-describedby="acc-q-hint"
+                placeholder="{{ _('e.g. Dune, Ursula K. Le Guin, 9780441013593') }}" autocomplete="off" aria-describedby="acc-q-hint"
                 {% if not query %}autofocus{% endif %}>
-            <p class="hint" id="acc-q-hint">Searches Google Books. Prefixes narrow it: intitle:, inauthor:, isbn:</p>
+            <p class="hint" id="acc-q-hint">{{ _('Searches Google Books. Prefixes narrow it: intitle:, inauthor:, isbn:') }}</p>
         </div>
-        <button type="submit" class="btn-stamp">Search</button>
+        <button type="submit" class="btn-stamp">{{ _('Search') }}</button>
     </form>
     {% if current_user.is_authenticated %}
-    <p class="scan-link"><a class="btn-line" href="{{ url_for('books.scan') }}">Scan a barcode</a><span class="hint">Point your camera at the ISBN on the back cover.</span></p>
+    <p class="scan-link"><a class="btn-line" href="{{ url_for('books.scan') }}">{{ _('Scan a barcode') }}</a><span class="hint">{{ _('Point your camera at the ISBN on the back cover.') }}</span></p>
     {% endif %}
 
     {% if search_api_error %}
     <div class="acc-alert" role="alert">
-        <p class="kicker m-0">Search failed</p>
-        <h2>Archives unreachable</h2>
-        <p>Google Books did not return search results. This often happens when the shared API quota is exhausted (HTTP 429) or the service is temporarily unavailable.</p>
+        <p class="kicker m-0">{{ _('Search failed') }}</p>
+        <h2>{{ _('Archives unreachable') }}</h2>
+        <p>{{ _('Google Books did not return search results. This often happens when the shared API quota is exhausted (HTTP 429) or the service is temporarily unavailable.') }}</p>
         <p class="acc-err mono">{{ search_api_error }}</p>
-        <p>Fix: create a key in
-            <a href="https://console.cloud.google.com/apis/library/books.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>
-            (enable the Books API), then set <code class="mono">GOOGLE_BOOKS_API_KEY</code> in your environment and restart the app.</p>
+        {% set console %}<a href="https://console.cloud.google.com/apis/library/books.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>{% endset %}
+        <p>{{ _('Fix: create a key in %(console)s (enable the Books API), then set %(variable)s in your environment and restart the app.', console=console, variable='<code class="mono">GOOGLE_BOOKS_API_KEY</code>'|safe) }}</p>
     </div>
     {% endif %}
 
     {% if results %}
-    <p class="acc-count label">{{ results|length }} result{{ '' if results|length == 1 else 's' }} for “{{ query }}”</p>
+    <p class="acc-count label">{{ ngettext('%(num)s result for “%(query)s”', '%(num)s results for “%(query)s”', results|length, query=query) }}</p>
     <ol class="acc-list" role="list">
         {% for book in results %}
         {% set in_library = book.google_books_id and book.google_books_id in library_google_ids %}
@@ -56,14 +55,14 @@
             <div class="acc-top">
                 {{ cover(book, class='acc-cover') }}
                 <div class="acc-body">
-                    {% if in_library %}<span class="status-tag acc-owned">In your library</span>{% endif %}
+                    {% if in_library %}<span class="status-tag acc-owned">{{ _('In your library') }}</span>{% endif %}
                     <h2 class="acc-title">{{ book.title }}</h2>
-                    <p class="acc-by">{{ book.authors or 'Author unknown' }}</p>
+                    <p class="acc-by">{{ book.authors or _('Author unknown') }}</p>
                     <dl class="ledger acc-ledger">
-                        {% if book.published_year %}<dt>Year</dt><dd>{{ book.published_year }}</dd>{% endif %}
-                        {% if book.page_count %}<dt>Pages</dt><dd>{{ book.page_count }}</dd>{% endif %}
-                        {% if lang %}<dt>Language</dt><dd>{{ lang }}</dd>{% endif %}
-                        {% if book.average_rating %}<dt>Rating</dt><dd>{{ '%.1f'|format(book.average_rating) }} / 5</dd>{% endif %}
+                        {% if book.published_year %}<dt>{{ _('Year') }}</dt><dd>{{ book.published_year }}</dd>{% endif %}
+                        {% if book.page_count %}<dt>{{ _('Pages') }}</dt><dd>{{ book.page_count }}</dd>{% endif %}
+                        {% if lang %}<dt>{{ _('Language') }}</dt><dd>{{ lang }}</dd>{% endif %}
+                        {% if book.average_rating %}<dt>{{ _('Rating') }}</dt><dd>{{ book.average_rating|dec(1) }} / 5</dd>{% endif %}
                     </dl>
                     {% if book.categories %}
                     <ul class="acc-cats" role="list">
@@ -79,19 +78,19 @@
 
             <div class="acc-foot">
                 {% if not current_user.is_authenticated %}
-                <p class="hint m-0">Librarian access required to add books.</p>
+                <p class="hint m-0">{{ _('Librarian access required to add books.') }}</p>
                 {% elif in_library %}
                 {# No lookup-by-google-id route exists; add_book redirects an existing volume to its detail page. #}
                 <form action="{{ url_for('books.add_book', google_books_id=book.google_books_id) }}" method="POST" class="acc-open">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn-line">Open its record &rarr;</button>
-                    <span class="hint">Already catalogued, no need to add it again.</span>
+                    <button type="submit" class="btn-line">{{ _('Open its record') }} &rarr;</button>
+                    <span class="hint">{{ _('Already catalogued, no need to add it again.') }}</span>
                 </form>
                 {% else %}
                 <form action="{{ url_for('books.add_book', google_books_id=book.google_books_id) }}" method="POST" class="js-submit-loading acc-add">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <fieldset class="stock-pick compact">
-                        <legend class="label">File it under</legend>
+                        <legend class="label">{{ _('File it under') }}</legend>
                         {% for value, label in add_statuses %}
                         <label>
                             <input type="radio" name="status" value="{{ value }}"{% if loop.first %} checked{% endif %}>
@@ -99,7 +98,7 @@
                         </label>
                         {% endfor %}
                     </fieldset>
-                    <button type="submit" class="btn-stamp">Accession</button>
+                    <button type="submit" class="btn-stamp">{{ _('Accession') }}</button>
                 </form>
                 {% endif %}
             </div>
@@ -108,18 +107,18 @@
     </ol>
     {% elif query and not search_api_error %}
     <div class="acc-empty">
-        <h2>Nothing on the shelves for “{{ query }}”</h2>
-        <p>Try fewer words, check the spelling, or search by ISBN or author name instead.</p>
+        <h2>{{ _('Nothing on the shelves for “%(query)s”', query=query) }}</h2>
+        <p>{{ _('Try fewer words, check the spelling, or search by ISBN or author name instead.') }}</p>
     </div>
     {% elif not query %}
     <div class="acc-empty">
-        <p class="label">Not sure where to start? Try one of these:</p>
+        <p class="label">{{ _('Not sure where to start? Try one of these:') }}</p>
         <ul class="acc-try" role="list">
             <li><a class="btn-line" href="{{ url_for('books.search', q='intitle:the name of the rose') }}">intitle:the name of the rose</a></li>
             <li><a class="btn-line" href="{{ url_for('books.search', q='inauthor:ursula le guin') }}">inauthor:ursula le guin</a></li>
             <li><a class="btn-line" href="{{ url_for('books.search', q='isbn:9780441013593') }}">isbn:9780441013593</a></li>
         </ul>
-        <p class="hint">Every result can be filed as reading now, to read or paused.</p>
+        <p class="hint">{{ _('Every result can be filed as reading now, to read or paused.') }}</p>
     </div>
     {% endif %}
 </section>

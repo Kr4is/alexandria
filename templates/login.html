@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Log in · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Log in') }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 <div class="libcard-wrap">
@@ -8,34 +8,34 @@
         <header class="libcard-head">
             <span class="libcard-hole" aria-hidden="true"></span>
             <div>
-                <p class="kicker m-0">{{ config['APP_NAME'] }} · Private collection</p>
-                <h1 id="libcard-title">Library card</h1>
+                <p class="kicker m-0">{{ config['APP_NAME'] }} · {{ _('Private collection') }}</p>
+                <h1 id="libcard-title">{{ _('Library card') }}</h1>
             </div>
         </header>
 
         <div class="libcard-body">
-            <p class="libcard-note">Browsing is open to everyone. Adding, editing and withdrawing books is for the librarian only.</p>
+            <p class="libcard-note">{{ _('Browsing is open to everyone. Adding, editing and withdrawing books is for the librarian only.') }}</p>
 
             <form action="{{ url_for('auth.login') }}" method="POST" class="libcard-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="field">
-                    <label for="username">Username</label>
+                    <label for="username">{{ _('Username') }}</label>
                     <input type="text" id="username" name="username" class="input" required autofocus
                         autocomplete="username" autocapitalize="none" spellcheck="false">
                 </div>
                 <div class="field">
-                    <label for="password">Password</label>
+                    <label for="password">{{ _('Password') }}</label>
                     <input type="password" id="password" name="password" class="input" required
                         autocomplete="current-password">
                 </div>
-                <button type="submit" class="btn-stamp">Log in</button>
+                <button type="submit" class="btn-stamp">{{ _('Log in') }}</button>
             </form>
         </div>
 
         <footer class="libcard-foot">
-            <span class="label">Holder</span>
+            <span class="label">{{ _('Holder') }}</span>
             <span class="libcard-sig" aria-hidden="true"></span>
-            <span class="stamp returned sm libcard-stamp" aria-hidden="true"><span class="ev">Librarian only</span></span>
+            <span class="stamp returned sm libcard-stamp" aria-hidden="true"><span class="ev">{{ _('Librarian only') }}</span></span>
         </footer>
     </section>
 </div>

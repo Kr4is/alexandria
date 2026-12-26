@@ -2,10 +2,9 @@ import calendar
 from collections import defaultdict
 
 from alexandria.constants import BookStatus
+from alexandria.i18n import month_name, month_year, weekday
 from alexandria.models import Book
 
-
-WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 
 def _event_for(book: Book, kind: str) -> dict:
@@ -100,8 +99,8 @@ def build_calendar_context(year: int, month: int) -> dict:
         year_strip.append({
             'year': year,
             'month': m,
-            'abbr': calendar.month_abbr[m],
-            'label': f'{calendar.month_name[m]} {year}',
+            'abbr': month_name(calendar.month_name[m], short=True),
+            'label': month_year(year, m),
             'started': c['started'],
             'finished': c['finished'],
             'density': density(total),
@@ -113,8 +112,8 @@ def build_calendar_context(year: int, month: int) -> dict:
         'year_strip': year_strip,
         'current_year': year,
         'current_month': month,
-        'current_label': f'{calendar.month_name[month]} {year}',
-        'weekday_headers': WEEKDAY_HEADERS,
+        'current_label': month_year(year, month),
+        'weekday_headers': [weekday(cell['date'], short=True) for cell in weeks[0]],
         'weeks': weeks,
         'prev_month': prev_month,
         'next_month': next_month,
@@ -122,7 +121,7 @@ def build_calendar_context(year: int, month: int) -> dict:
             {
                 'year': y,
                 'month': m,
-                'label': f'{calendar.month_name[m]} {y}',
+                'label': month_year(y, m),
                 'key': f'{y}-{m:02d}',
                 'selected': y == year and m == month,
             }

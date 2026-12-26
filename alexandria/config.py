@@ -1,10 +1,15 @@
 import os
 from pathlib import Path
 
+from alexandria.i18n import LANGUAGES
+
 
 def configure_app(app, root: Path) -> None:
     """Load settings from environment onto ``app.config``."""
     app.config['APP_NAME'] = os.getenv('APP_NAME', 'Alexandria')
+    # Language for visitors whose browser asks for none we have, and for links without ?lang=.
+    default_locale = os.getenv('DEFAULT_LOCALE', 'en').strip().lower()
+    app.config['DEFAULT_LOCALE'] = default_locale if default_locale in LANGUAGES else 'en'
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'default-key-for-dev')
     app.config['SQLALCHEMY_DATABASE_URI'] = _resolve_database_uri(root)
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False

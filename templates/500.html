@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang() }}">
 {# Standalone on purpose: no base.html, no url_for, no DB-backed context, no built CSS. This page must render even when the app is unhealthy. #}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#f4f1ea">
-    <title>Something went wrong - Alexandria</title>
+    <title>{{ _('Something went wrong') }} - Alexandria</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <style>
         @font-face { font-family: "Big Shoulders Display"; font-weight: 700 900; font-display: swap; src: url("/static/fonts/BigShouldersDisplay-700-900.woff2") format("woff2"); }
@@ -57,13 +57,13 @@
     <main>
         <a class="mark" href="/">Alexandria</a>
         <section class="slip" aria-labelledby="t">
-            <span class="stamp" aria-hidden="true">Out of order</span>
-            <p class="kicker">Error 500</p>
-            <h1 id="t">A book slipped off the shelf</h1>
-            <p class="lede">That one is on us, not you. Give it a moment and try again. If it keeps happening, check the server logs.</p>
+            <span class="stamp" aria-hidden="true">{{ _('Out of order') }}</span>
+            <p class="kicker">{{ _('Error 500') }}</p>
+            <h1 id="t">{{ _('A book slipped off the shelf') }}</h1>
+            <p class="lede">{{ _('That one is on us, not you. Give it a moment and try again. If it keeps happening, check the server logs.') }}</p>
             <div class="actions">
-                <a class="btn" href="/">Back to the collection</a>
-                <button class="btn line" type="button" onclick="location.reload()">Try again</button>
+                <a class="btn" href="/">{{ _('Back to the collection') }}</a>
+                <button class="btn line" type="button" onclick="location.reload()">{{ _('Try again') }}</button>
             </div>
         </section>
     </main>

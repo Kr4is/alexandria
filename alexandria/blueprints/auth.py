@@ -1,4 +1,5 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_babel import gettext
 from flask_login import current_user, login_user, logout_user
 
 from alexandria.extensions import db, limiter, login_manager
@@ -24,7 +25,7 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             return redirect(url_for('main.index'))
-        flash('Invalid username or password', 'error')
+        flash(gettext('Invalid username or password'), 'error')
     return render_template('login.html')
 
 

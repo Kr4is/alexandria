@@ -8,10 +8,20 @@
  *  - One record held at a time: [data-record] with a [data-hold] toggle;
  *    holding dims the rest, Esc or a second press returns it.
  *  - Page steppers: [data-step="-1|1|10"] next to an input[name=current_page].
- *  - window.Alexandria.toast(message).
+ *  - window.Alexandria.toast(message), window.Alexandria.t(text, vars).
  */
 (function () {
     'use strict';
+
+    /* ---------- language ----------
+     * t('English text %(name)s', {name: …}): the server puts the translations in #i18n. */
+    var dict = {};
+    try { dict = JSON.parse((document.getElementById('i18n') || {}).textContent || '{}'); } catch (err) { dict = {}; }
+    function t(text, vars) {
+        return (dict[text] || text).replace(/%\((\w+)\)s/g, function (all, key) {
+            return vars && key in vars ? vars[key] : all;
+        });
+    }
 
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -91,16 +101,16 @@
         if (form) form.action = action;
         if (body && title) {
             body.textContent = kind === 'finish'
-                ? '“' + title + '” will be stamped finished with today’s date.'
-                : '“' + title + '” will be withdrawn and its record removed. This cannot be undone.';
+                ? t('“%(title)s” will be stamped finished with today’s date.', { title: title })
+                : t('“%(title)s” will be withdrawn and its record removed. This cannot be undone.', { title: title });
         }
         openModal('modal-' + kind);
     }
     document.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-confirm]');
-        if (!t) return;
+        var btn = e.target.closest('[data-confirm]');
+        if (!btn) return;
         e.preventDefault();
-        prime(t.getAttribute('data-confirm'), t.getAttribute('data-action'), t.getAttribute('data-title'));
+        prime(btn.getAttribute('data-confirm'), btn.getAttribute('data-action'), btn.getAttribute('data-title'));
     });
     window.AlexandriaModal = {
         openFinish: function (action, title) { prime('finish', action, title); },
@@ -196,5 +206,5 @@
     /* Horizontal strips of years open on the latest one, which is the biggest. */
     document.querySelectorAll('.st-piles').forEach(function (el) { el.scrollLeft = el.scrollWidth; });
 
-    window.Alexandria = { toast: toast, hold: hold, release: release };
+    window.Alexandria = { t: t, toast: toast, hold: hold, release: release };
 })();

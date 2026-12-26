@@ -4,6 +4,7 @@ import time
 from dataclasses import dataclass
 
 import requests
+from flask_babel import gettext
 from loguru import logger
 
 from alexandria.utils.covers import pick_cover_url
@@ -123,7 +124,7 @@ def search_books(query: str) -> SearchOutcome:
         response = requests.get(BASE_URL, params=params, timeout=30)
     except requests.RequestException as e:
         logger.warning('Google Books search request failed: {}', e)
-        return SearchOutcome([], error_message='Could not reach Google Books. Check your network connection.')
+        return SearchOutcome([], error_message=gettext('Could not reach Google Books. Check your network connection.'))
 
     if response.status_code != 200:
         msg = _http_error_message(response)

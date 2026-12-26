@@ -54,6 +54,8 @@ cover/
 # Translations
 *.mo
 *.pot
+# ...except the catalogs the app ships (built with `make i18n`)
+!alexandria/translations/**/*.mo
 
 # Django stuff:
 *.log

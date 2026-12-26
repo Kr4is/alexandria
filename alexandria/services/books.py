@@ -1,7 +1,10 @@
 from datetime import UTC, datetime
 
+from flask_babel import gettext
+
 from alexandria.constants import BookStatus
 from alexandria.extensions import db
+from alexandria.i18n import N_
 from alexandria.models import Book
 from alexandria.services import cover_store
 from alexandria.services.covers import improve_cover
@@ -50,13 +53,13 @@ def get_collection_lists(page: int = 1, per_page: int = 24) -> dict:
 
 
 SORT_OPTIONS = {
-    'date_added_desc': 'Recently added',
-    'date_finished_desc': 'Recently finished',
-    'rating_desc': 'Highest rated',
-    'pages_desc': 'Longest first',
-    'pages_asc': 'Shortest first',
-    'title_asc': 'Title A\u2013Z',
-    'title_desc': 'Title Z\u2013A',
+    'date_added_desc': N_('Recently added'),
+    'date_finished_desc': N_('Recently finished'),
+    'rating_desc': N_('Highest rated'),
+    'pages_desc': N_('Longest first'),
+    'pages_asc': N_('Shortest first'),
+    'title_asc': N_('Title A\u2013Z'),
+    'title_desc': N_('Title Z\u2013A'),
 }
 
 
@@ -295,14 +298,14 @@ def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
         try:
             book.date_added = datetime.strptime(date_added_str, '%Y-%m-%d').replace(tzinfo=UTC)
         except ValueError:
-            flashes.append(('Invalid date format for Date Added', 'error'))
+            flashes.append((gettext('Invalid date format for Date Added'), 'error'))
 
     date_finished_str = form.get('date_finished')
     if date_finished_str:
         try:
             book.date_finished = datetime.strptime(date_finished_str, '%Y-%m-%d').replace(tzinfo=UTC)
         except ValueError:
-            flashes.append(('Invalid date format for Date Finished', 'error'))
+            flashes.append((gettext('Invalid date format for Date Finished'), 'error'))
     elif new_status != BookStatus.READING:
         book.date_finished = None
 
@@ -313,9 +316,9 @@ def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
             if 1.0 <= rating <= 5.0:
                 book.personal_rating = rating
             else:
-                flashes.append(('Rating must be between 1 and 5', 'error'))
+                flashes.append((gettext('Rating must be between 1 and 5'), 'error'))
         except ValueError:
-            flashes.append(('Invalid rating value', 'error'))
+            flashes.append((gettext('Invalid rating value'), 'error'))
     else:
         book.personal_rating = None
 
@@ -343,7 +346,7 @@ def _apply_reading_fields(book: Book, form, old_page, old_started, flashes) -> N
                 try:
                     book.date_started = datetime.strptime(raw, '%Y-%m-%d').replace(tzinfo=UTC)
                 except ValueError:
-                    flashes.append(('Invalid date format for Date Started', 'error'))
+                    flashes.append((gettext('Invalid date format for Date Started'), 'error'))
 
     finished_with_pages = book.status == BookStatus.FINISHED and book.page_count
     if 'current_page' in form and not finished_with_pages:
@@ -355,7 +358,7 @@ def _apply_reading_fields(book: Book, form, old_page, old_started, flashes) -> N
             try:
                 page = int(raw)
             except ValueError:
-                flashes.append(('Invalid page number', 'error'))
+                flashes.append((gettext('Invalid page number'), 'error'))
             else:
                 if page != old_page:
                     book.current_page = _clamp_page(book, page)
@@ -367,7 +370,7 @@ def _apply_reading_fields(book: Book, form, old_page, old_started, flashes) -> N
         elif fmt in BOOK_FORMATS:
             book.format = fmt
         else:
-            flashes.append(('Unknown format', 'error'))
+            flashes.append((gettext('Unknown format'), 'error'))
 
     if 'shelves' in form:
         names: list[str] = []
@@ -376,7 +379,7 @@ def _apply_reading_fields(book: Book, form, old_page, old_started, flashes) -> N
                 names.append(name)
         joined = ', '.join(names)
         if len(joined) > 200:
-            flashes.append(('Shelves list is too long (200 characters max)', 'error'))
+            flashes.append((gettext('Shelves list is too long (200 characters max)'), 'error'))
         else:
             book.shelves = joined or None
 

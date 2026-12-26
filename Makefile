@@ -1,4 +1,4 @@
-.PHONY: install run test lint cov seed docker css css-watch
+.PHONY: install run test lint cov seed docker css css-watch i18n
 
 install: ## Install runtime and dev dependencies (Python and the CSS toolchain)
 	uv sync --group dev
@@ -21,6 +21,11 @@ lint: ## Static checks with ruff
 
 cov: ## Tests with coverage report
 	uv run pytest --cov=alexandria --cov-report=term-missing
+
+i18n: ## Collect new strings into the es/gl catalogs and compile them
+	uv run pybabel extract -F babel.cfg -k N_ -k t --no-location --omit-header -o messages.pot .
+	uv run pybabel update -i messages.pot -d alexandria/translations --no-fuzzy-matching --ignore-obsolete
+	uv run pybabel compile -d alexandria/translations
 
 seed: ## Load demo data (scripts/seed_demo.py)
 	uv run python scripts/seed_demo.py

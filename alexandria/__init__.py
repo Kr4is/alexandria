@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from alexandria import i18n
 from alexandria.blueprints import api, auth, books, main, share
 from alexandria.bootstrap import refresh_library_metadata, run_startup_bootstrap
 from alexandria.cli import register_cli
@@ -34,6 +35,7 @@ def create_app() -> Flask:
     migrate.init_app(app, db)
 
     register_template_filters(app)
+    i18n.init_app(app)
 
     @app.context_processor
     def inject_now():
