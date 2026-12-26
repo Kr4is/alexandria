@@ -256,3 +256,51 @@ def test_etag_depends_on_the_card_design_inputs(app, make_book):
         first = share_card.card_etag(b, share_card.build_metrics(b))
         b.date_started = now - timedelta(days=8)
         assert share_card.card_etag(b, share_card.build_metrics(b)) != first
+
+
+def _title_bottom_right_is_clear(title, authors='Matt Dinniman'):
+    """The stamp's corner must hold stamp ink and stock only, never the black of the title."""
+    now = datetime.now(UTC)
+    book = _book(title=title, authors=authors, status='finished', date_started=now - timedelta(days=20),
+                 date_finished=now, average_rating=None)
+    metrics = share_card.build_metrics(book)
+    png, _ = share_card.render_card(book, metrics, cover=Image.new('RGB', (300, 450), 'navy'))
+    area = Image.open(io.BytesIO(png)).convert('RGB').crop((835, 268, 1138, 380))
+    return not any(sum(px) < 100 for px in area.getdata())
+
+
+@pytest.mark.parametrize('title', [
+    'Carl el Mazmorrero (Carl el Mazmorrero 1)',
+    'Dune',
+    'A very long title that has to wrap onto several lines and still fit the card',
+])
+def test_the_stamp_never_lands_on_the_title(title):
+    assert _title_bottom_right_is_clear(title)
+
+
+def test_the_public_rating_gives_way_to_the_stamp():
+    """A rated, returned book: right of the owner's rating and left of the stamp there is only stock."""
+    book = _book(title='Dune', status='dnf', personal_rating=2.5, average_rating=4.3)
+    png, _ = share_card.render_card(book, cover=Image.new('RGB', (300, 450), 'navy'))
+    gap = Image.open(io.BytesIO(png)).convert('RGB').crop((690, 285, 730, 320))
+    assert len(set(gap.getdata())) == 1
+
+
+def test_a_two_digit_day_stays_inside_the_slip():
+    book = _book(status='finished', date_started=datetime(2026, 11, 6, tzinfo=UTC),
+                 date_finished=datetime(2026, 11, 26, tzinfo=UTC), date_added=datetime(2026, 11, 1, tzinfo=UTC))
+    png, _ = share_card.render_card(book, cover=Image.new('RGB', (300, 450), 'navy'))
+    inner_edge = Image.open(io.BytesIO(png)).convert('RGB').crop((1125, 450, 1134, 500))
+    assert set(inner_edge.getdata()) == {(0xff, 0xfd, 0xf8)}
+
+
+def test_the_returned_stamp_stays_inside_the_card():
+    png, _ = share_card.render_card(_book(status='dnf'), cover=Image.new('RGB', (300, 450), 'navy'))
+    margin = Image.open(io.BytesIO(png)).convert('RGB').crop((1181, 0, 1200, 630))
+    assert set(margin.getdata()) == {(0xf4, 0xf1, 0xea)}
+
+
+def test_share_and_download_are_named_icon_buttons(client, make_book):
+    html = client.get(f'/book/{make_book()}/share').get_data(as_text=True)
+    assert 'aria-label="Share"' in html
+    assert 'aria-label="Download card"' in html

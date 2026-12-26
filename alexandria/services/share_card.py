@@ -16,7 +16,7 @@ from alexandria.services import cover_store
 from alexandria.services.covers import is_real_cover
 
 FONT_DIR = Path(__file__).resolve().parent.parent.parent / 'static' / 'fonts'
-CARD_VERSION = '2'
+CARD_VERSION = '3'
 WIDTH, HEIGHT = 1200, 630
 
 # The Circulation Record palette (docs/DESIGN.md): one stock colour per status, one ink per event.
@@ -233,15 +233,22 @@ def _spaced(draw, xy, text, font, fill, spacing=3):
     return x
 
 
-def _fit_title(draw, title, max_width, max_height, max_lines=3):
-    """Largest Archivo size whose wrapped lines fit the box; ellipsis only as a last resort."""
+def _fit_title(draw, title, max_width, max_height, max_lines=3, clear=None):
+    """Largest Archivo size whose wrapped lines fit the box; ellipsis only as a last resort.
+
+    ``clear`` = (depth, width): lines reaching below ``depth`` must be narrower than ``width``,
+    which keeps the title out from under the stamp.
+    """
     for size in range(84, 43, -2):
         font = _font('ui', size, 800)
         lines = _wrap(draw, title, font, max_width)
         height = len(lines) * round(size * 1.02)
         if len(lines) <= max_lines and height <= max_height and all(
             draw.textlength(ln, font=font) <= max_width for ln in lines
-        ):
+        ) and (clear is None or all(
+            (i + 1) * round(size * 1.02) <= clear[0] or draw.textlength(ln, font=font) <= clear[1]
+            for i, ln in enumerate(lines)
+        )):
             return font, lines
     font = _font('ui', 44, 800)
     lines = _wrap(draw, title, font, max_width)[:max_lines]
@@ -364,7 +371,12 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     # title and author, as large as the space above the slip allows
     has_rating = bool(metrics['my_rating'] or metrics['public_rating'])
     budget = slip_top - 124 - (40 if book.authors else 0) - (62 if has_rating else 0) - 18
-    title_font, lines = _fit_title(draw, book.title, width, budget)
+    stamp = _stamp_for(book, metrics)
+    # Half the stamp's box once rotated: the date stamp is compact, "RETURNED UNREAD" long and low.
+    stamp_hw, stamp_hh = (155, 85) if stamp and stamp[1] else (205, 60)
+    stamp_x, stamp_y = right + 5 - stamp_hw, slip_top - 36
+    clear = (stamp_y - stamp_hh - 118, stamp_x - stamp_hw - left) if stamp else None
+    title_font, lines = _fit_title(draw, book.title, width, budget, clear=clear)
     line_h = round(title_font.size * 1.02)
     y = 118
     for line in lines:
@@ -373,7 +385,8 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     if book.authors:
         author_font = _font('ui', 32, 500)
         author = book.authors
-        while draw.textlength(author, font=author_font) > width and len(author) > 4:
+        author_width = clear[1] if clear and y + 44 - 118 > clear[0] else width
+        while draw.textlength(author, font=author_font) > author_width and len(author) > 4:
             author = author[:-2].rstrip() + '…'
         draw.text((left, y + 6), author, font=author_font, fill=TYPE)
         y += 44
@@ -388,7 +401,11 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
             draw.text((vx, ry + 44), '/ 5   MY RATING', font=_font('mono', 20, 600), fill=TYPE, anchor='ls')
             if public:
                 vx += draw.textlength('/ 5   MY RATING', font=_font('mono', 20, 600)) + 28
-                draw.text((vx, ry + 44), f'PUBLIC {_num(public)}', font=_font('mono', 20, 400), fill=TYPE, anchor='ls')
+                label, label_font = f'PUBLIC {_num(public)}', _font('mono', 20, 400)
+                under_stamp = clear and ry + 46 - 118 > clear[0] \
+                    and vx + draw.textlength(label, font=label_font) > left + clear[1]
+                if not under_stamp:  # the owner's rating matters more than the public one
+                    draw.text((vx, ry + 44), label, font=label_font, fill=TYPE, anchor='ls')
         else:
             draw.text((left, ry + 44), f'PUBLIC RATING {_num(public)} / 5',
                       font=_font('mono', 22, 600), fill=TYPE, anchor='ls')
@@ -401,19 +418,21 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
         draw.line((dx, slip_top + 42, dx + 7, slip_top + 42), fill=TYPE, width=2)
     items = metrics['items'][:4]
     if items:
-        col_w = width / 4
+        col_w = width / len(items)  # the figures share the whole slip, however many there are
+        size = 62
+        while size > 40 and any(draw.textlength(v, font=_font('dater', size, 900)) > col_w - 40 for v, _ in items):
+            size -= 2
         for i, (value, label) in enumerate(items):
             cx = left + i * col_w + (24 if i == 0 else 22)
             if i:
                 draw.line((left + i * col_w, slip_top + 54, left + i * col_w, slip_bottom - 16), fill=TYPE, width=2)
-            draw.text((cx, slip_bottom - 52), value, font=_font('dater', 62, 900), fill=TYPE, anchor='ls')
+            draw.text((cx, slip_bottom - 52), value, font=_font('dater', size, 900), fill=TYPE, anchor='ls')
             draw.text((cx, slip_bottom - 22), label.upper(), font=_font('mono', 16, 600), fill=TYPE, anchor='ls')
 
     # the stamp lands on the slip's top-right corner
-    stamp = _stamp_for(book, metrics)
     if stamp:
         event, date_text, ink = stamp
-        _stamp(card, (right - 150, slip_top - 36), event, date_text, ink, seed=book.id or len(book.title))
+        _stamp(card, (stamp_x, stamp_y), event, date_text, ink, seed=book.id or len(book.title))
 
     # footer
     draw.text((56, 582), 'ALEXANDRIA', font=_font('dater', 30, 900), fill=TYPE, anchor='ls')

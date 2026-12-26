@@ -69,8 +69,12 @@
         <div class="sh-actions">
             <input class="input" id="share-url" type="text" readonly value="{{ page_url }}" aria-label="Link to this page" onfocus="this.select()">
             <button class="btn-stamp" id="copy-btn" type="button" hidden>Copy link</button>
-            <button class="btn-line" id="share-btn" type="button" hidden>Share…</button>
-            <a class="btn-line" href="{{ card_url }}" download="alexandria-book-{{ book.id }}.png">Download card</a>
+            <button class="btn-line sh-icon" id="share-btn" type="button" aria-label="Share" title="Share" hidden>
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg>
+            </button>
+            <a class="btn-line sh-icon" href="{{ card_url }}" download="alexandria-book-{{ book.id }}.png" aria-label="Download card" title="Download card">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>
+            </a>
         </div>
         <p class="sh-msg" id="status-msg" role="status" aria-live="polite"></p>
     </div>

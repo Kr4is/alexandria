@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import rec, status_tag with context %}
+{% from '_macros.html' import rec with context %}
 
 {% block title %}{{ name }} · Shelf · {{ config['APP_NAME'] }}{% endblock %}
 
@@ -19,8 +19,7 @@
         <div class="drawer-body grid6 ix-body">
             {% for book in books %}
             <div class="ix-rec">
-                {{ rec(book) }}
-                {{ status_tag(book.status, class='ix-tag') }}
+                {{ rec(book, show_status=true) }}
             </div>
             {% endfor %}
         </div>

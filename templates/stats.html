@@ -34,9 +34,9 @@
 <div class="st-share">
     <p class="label m-0">{{ label }}</p>
     <div class="segbar" aria-hidden="true">
-        {% for name, n in rows %}<span data-i="{{ loop.index0 % 5 }}" style="flex: {{ n }}" title="{{ name }} {{ n }}">{{ name }} {{ n }}</span>{% endfor %}
+        {% for name, n in rows %}<span data-i="{{ loop.index0 % 6 }}" style="flex: {{ n }}" title="{{ name }} {{ n }}">{{ name }} {{ n }}</span>{% endfor %}
     </div>
-    <p class="st-key">{% for name, n in rows %}<span data-i="{{ loop.index0 % 5 }}">{{ name }} <b>{{ n }}</b>{% if total %} <small>({{ (n / total * 100)|round|int }}%)</small>{% endif %}</span>{% endfor %}</p>
+    <p class="st-key">{% for name, n in rows %}<span data-i="{{ loop.index0 % 6 }}">{{ name }} <b>{{ n }}</b>{% if total %} <small>({{ (n / total * 100)|round|int }}%)</small>{% endif %}</span>{% endfor %}</p>
 </div>
 {% endmacro %}
 
@@ -127,7 +127,7 @@
                 {% set summary = m.name ~ ' ' ~ roll_year ~ ': ' ~ m.started ~ ' started, ' ~ m.finished ~ ' finished' %}
                 <li>
                     {% if n %}<a class="month" data-d="{{ m.density }}" href="{{ url_for('main.calendar', year=roll_year, month=m.month) }}" aria-label="{{ summary }}. Open the calendar.">
-                    {%- else %}<div class="month" data-d="0" role="img" aria-label="{{ summary }}">{% endif %}
+                    {%- else %}<div class="month{% if (roll_year, m.month) > (today.year, today.month) %} ahead{% endif %}" data-d="0" role="img" aria-label="{{ summary }}">{% endif %}
                         <h3><span>{{ m.abbr }}</span><span>{% if n %}{% if m.started %}{{ m.started }}S{% endif %}{% if m.started and m.finished %} {% endif %}{% if m.finished %}{{ m.finished }}F{% endif %}{% else %}&mdash;{% endif %}</span></h3>
                         <span class="days">
                             {%- for c in m.cells -%}
@@ -149,11 +149,11 @@
                 <span class="st-ink"><em class="dot f" aria-hidden="true"><b>1</b></em> Red: finished</span>
                 <div class="ramp" aria-hidden="true">
                     <span>Stamps per month</span>
-                    <i style="background: var(--color-d0)"></i>0
-                    <i style="background: var(--color-d1)"></i>1
-                    <i style="background: var(--color-d2)"></i>2
-                    <i style="background: var(--color-d3)"></i>3–4
-                    <i style="background: var(--color-d4)"></i>5+
+                    <i style="background: var(--color-roll-0)"></i>0
+                    <i style="background: var(--color-roll-1)"></i>1
+                    <i style="background: var(--color-roll-2)"></i>2
+                    <i style="background: var(--color-roll-3)"></i>3–4
+                    <i style="background: var(--color-roll-4)"></i>5+
                 </div>
             </div>
         </div>
@@ -179,15 +179,14 @@
             <div class="st-slip">
                 <h3 class="st-h3">Pages per month</h3>
                 {% if pages_history_data %}
-                {% set ph = [] %}{% for l in pages_history_labels %}{% set _ = ph.append((l, pages_history_data[loop.index0])) %}{% endfor %}
-                {{ bar_table(ph, 'Pages finished per month', 'Month', 'Pages', id='pagesHistoryChart') }}
+                {{ bar_table(pages_timeline, 'Pages finished per month', 'Month', 'Pages', id='pagesHistoryChart') }}
                 {% else %}
                 <p class="st-none">No page counts recorded for these books, so there is no pace to chart.</p>
                 {% endif %}
             </div>
             <div class="st-slip">
                 <h3 class="st-h3">Books finished, month by month</h3>
-                <p class="st-note mt-0">Darker means more books stamped finished that month.</p>
+                <p class="st-note mt-0">The lighter the month, the more books stamped finished.</p>
                 <div class="st-register-wrap" tabindex="0" role="region" aria-label="Books finished per month, by year">
                     <table class="st-register">
                         <caption class="sr-only">Books finished per month, by year</caption>
@@ -196,7 +195,7 @@
                             {% for year, counts in books_by_year_month.items()|sort(reverse=True) %}
                             <tr><th scope="row">{{ year }}</th>
                                 {% for m in months %}{% set n = counts.get(m, 0) %}
-                                <td data-d="{{ dstep(n) }}">{% if n %}{{ n }}{% else %}<span class="sr-only">0</span>{% endif %}</td>{% endfor %}
+                                <td data-d="{{ dstep(n) }}"{% if (year|int, loop.index) > (today.year, today.month) %} class="ahead"{% endif %}>{% if n %}{{ n }}{% else %}<span class="sr-only">0</span>{% endif %}</td>{% endfor %}
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -256,8 +255,8 @@
                         {% set a = my_rating_dist[loop.index0] %}{% set p = public_rating_dist[loop.index0] %}
                         <tr>
                             <th scope="row">{{ l }}<span class="sr-only"> stars</span><span aria-hidden="true"> / 5</span></th>
-                            <td><span class="bar" aria-hidden="true"><span class="fill" style="width: {{ (a / rtop * 100)|round(1) }}%"></span></span><span class="n">{{ a }}</span></td>
-                            <td><span class="bar pub" aria-hidden="true"><span class="fill" style="width: {{ (p / rtop * 100)|round(1) }}%"></span></span><span class="n">{{ p }}</span></td>
+                            <td><span class="cell"><span class="bar" aria-hidden="true"><span class="fill" style="width: {{ (a / rtop * 100)|round(1) }}%"></span></span><span class="n">{{ a }}</span></span></td>
+                            <td><span class="cell"><span class="bar pub" aria-hidden="true"><span class="fill" style="width: {{ (p / rtop * 100)|round(1) }}%"></span></span><span class="n">{{ p }}</span></span></td>
                         </tr>
                         {% endfor %}
                     </tbody>

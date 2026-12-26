@@ -31,6 +31,7 @@ class StatsContext:
     avg_pages: int
     pages_history_labels: list
     pages_history_data: list
+    pages_timeline: list  # (label, pages) for the chart: like the history, plus the empty stretches
     reading_hours: int
     cat_labels: list
     cat_data: list
@@ -83,6 +84,27 @@ class StatsContext:
 
 def _month_label(ym: str) -> str:
     return datetime.strptime(ym, '%Y-%m').strftime('%b %Y')
+
+
+def _pages_timeline(labels: list, data: list) -> list[tuple[str, int]]:
+    """The pages history with each run of empty months as one zero row, so gaps in reading show."""
+    rows = []
+    previous = None
+    for label, pages in zip(labels, data, strict=True):
+        when = datetime.strptime(label, '%b %Y')
+        current = when.year * 12 + when.month - 1
+        if previous is not None and current - previous > 1:
+            first, last = (datetime(m // 12, m % 12 + 1, 1) for m in (previous + 1, current - 1))
+            if first == last:
+                gap = f'{first:%b %Y}'
+            elif first.year == last.year:
+                gap = f'{first:%b} – {last:%b %Y}'
+            else:
+                gap = f'{first:%b %Y} – {last:%b %Y}'
+            rows.append((gap, 0))
+        rows.append((label, pages))
+        previous = current
+    return rows
 
 
 def _compute_pages_history(finished_books: list) -> tuple[list, list]:
@@ -354,6 +376,7 @@ def build_stats_context(
         avg_pages=int(safe_div(total_pages_read, total_books_read)),
         pages_history_labels=pages_history_labels,
         pages_history_data=pages_history_data,
+        pages_timeline=_pages_timeline(pages_history_labels, pages_history_data),
         reading_hours=int(total_pages_read * 2 / 60),
         cat_labels=cat_labels,
         cat_data=cat_data,

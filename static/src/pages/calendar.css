@@ -16,7 +16,7 @@
   .cal-jump .label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
   .cal-jump .input { min-width: 13rem; }
 
-  /* the year at a glance: twelve cells, density = stamps that month */
+  /* the year at a glance: twelve cells, the lighter, the more stamps that month */
   .cal-strip { margin-bottom: clamp(16px, 2vw, 24px); }
   .cal-strip ol { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
   .cal-strip li { min-width: 0; display: flex; }
@@ -24,12 +24,13 @@
     flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 7px;
     border: var(--rule); color: var(--color-type); text-decoration: none; font-family: var(--font-mono);
   }
-  .cal-strip [data-d="0"] { background: var(--color-d0); }
-  .cal-strip [data-d="1"] { background: var(--color-d1); }
-  .cal-strip [data-d="2"] { background: var(--color-d2); }
-  .cal-strip [data-d="3"] { background: var(--color-d3); }
-  .cal-strip [data-d="4"] { background: var(--color-d4); color: var(--color-slip); }
-  .cal-strip span[data-d] { border-style: dashed; opacity: .6; }
+  .cal-strip [data-d="0"] { background: var(--color-roll-0); }
+  .cal-strip [data-d="1"] { background: var(--color-roll-1); }
+  .cal-strip [data-d="2"] { background: var(--color-roll-2); }
+  .cal-strip [data-d="3"] { background: var(--color-roll-3); }
+  .cal-strip [data-d="4"] { background: var(--color-roll-4); }
+  .cal-strip span[data-d] { border-style: dashed; }
+  .cal-strip .ahead { background: var(--color-paper); }
   .cal-strip a:hover { box-shadow: 3px 3px 0 var(--color-type); transform: translate(-1px, -1px); }
   .cal-strip a[aria-current] { outline: 3px solid var(--color-type); outline-offset: 2px; }
   .cal-strip b { font-size: 13px; font-weight: 700; }
@@ -92,6 +93,7 @@
 
   /* books stamped finished this month */
   .cal-done { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 12rem)); gap: 16px; }
+  @media (max-width: 640px) { .cal-done { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 
   /* nothing stamped yet */
   .cal-empty { border: var(--rule); background: var(--color-slip); padding: clamp(24px, 4vw, 48px); max-width: 44rem; }

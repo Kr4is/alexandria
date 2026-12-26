@@ -58,6 +58,12 @@
     display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--font-mono);
     font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
   }
+  .ix-more summary { gap: 10px; }
+  .ix-more summary::-webkit-details-marker { display: none; }
+  .ix-more summary::before {
+    content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: var(--rule); font-size: 16px; letter-spacing: 0;
+  }
+  .ix-more[open] summary::before { content: "\2212"; }
   .ix-more-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding-top: 6px; }
 
   /* ---------- the drawers ---------- */
@@ -76,22 +82,23 @@
   .ix-year-rule span { font-weight: 500; }
 
   /* one filed book */
-  .ix-rec { position: relative; min-width: 0; transition: opacity .25s, filter .25s; }
-  .ix-rec .rec { height: 100%; }
+  .ix-rec { position: relative; min-width: 0; transition: opacity .25s, filter .25s, transform .3s; }
+  /* the card and its tab lift together */
+  .ix-rec .rec:hover { transform: none; }
+  .ix-rec:not(.held):hover { transform: translateY(-3px); }
   .ix-rec .rec-body .h4 { overflow-wrap: anywhere; }
   .ix-rec .rec.row .rec-body { padding-right: 50px; }
-  .ix-tag { position: absolute; top: 8px; left: 8px; z-index: 2; pointer-events: none; }
-  .ix-rec .rec.row ~ .ix-tag { top: auto; bottom: 8px; left: 8px; }
+  /* the tab sits beside the stamp, clear of the cover; on a row it takes the top corner */
   .ix-pull {
-    position: absolute; top: 0; right: 0; z-index: 3; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-    border: none; border-left: var(--rule); border-bottom: var(--rule); background: var(--color-slip);
+    position: relative; z-index: 3; width: 44px; height: 44px; margin: -46px 2px 2px auto; display: flex; align-items: center; justify-content: center;
+    border: none; border-left: var(--rule); border-top: var(--rule); background: var(--color-slip);
     font-family: var(--font-mono); font-size: 24px; font-weight: 600; cursor: pointer;
   }
+  .ix-rec.row .ix-pull { position: absolute; top: 2px; right: 2px; margin: 0; border-top: none; border-bottom: var(--rule); }
   .ix-pull:hover { background: var(--color-type); color: var(--color-slip); }
   .ix-pull span[aria-hidden] { display: inline-block; transition: transform .2s; }
   .ix-pull[aria-expanded="true"] span[aria-hidden] { transform: rotate(45deg); }
   .ix-rec.held .rec { box-shadow: 8px 8px 0 var(--color-type); }
-  .ix-rec.held .ix-detail { display: block; }
   .ix-detail { position: relative; border: var(--rule); border-top: none; background: var(--color-slip); padding: 10px 12px 12px; }
   .ix-detail .ledger { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ix-detail .ledger dt { font-size: 11px; }
@@ -99,6 +106,7 @@
   .ix-detail .private-note { font-size: 14px; overflow-wrap: anywhere; }
   .ix-acts { display: grid; gap: 6px; margin-top: 10px; }
   .ix-acts .btn-line { width: 100%; padding: 0 8px; }
+  .ix-acts.row .btn-line { width: auto; padding: 0 14px; }
 
   /* pagination */
   .ix-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 16px; }

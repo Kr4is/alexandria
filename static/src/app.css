@@ -66,6 +66,14 @@
   --color-d3: color-mix(in srgb, #141414 36%, #f4f1ea);
   --color-d4: color-mix(in srgb, #141414 58%, #f4f1ea);
 
+  /* stamps per month, the ramp reversed: the busier the month, the lighter the ground,
+     so the red and violet stamps stand out where there are most of them */
+  --color-roll-0: var(--color-d3);
+  --color-roll-1: var(--color-d2);
+  --color-roll-2: var(--color-d1);
+  --color-roll-3: var(--color-d0);
+  --color-roll-4: var(--color-slip);
+
   --font-dater: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-sans: "Archivo", system-ui, sans-serif;
@@ -321,12 +329,20 @@
   .rec-link { display: flex; flex-direction: column; flex: 1; text-decoration: none; }
   .rec .cover { border: none; border-bottom: var(--rule); }
   .rec-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .rec-body .h4 { margin: 0; font-weight: 800; font-stretch: 85%; font-size: 17px; line-height: 1.1; }
-  .rec-body .a { font-size: 14px; }
-  .rec-body .t { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin-top: auto; padding-top: 6px; }
-  .rec .stamp-wrap { padding: 4px 10px 12px; display: flex; justify-content: center; }
+  /* Every slot has a fixed height (two title lines, one author line, figures, stamp) so all cards match. */
+  .rec-body .h4 { margin: 0; font-weight: 800; font-stretch: 85%; font-size: 17px; line-height: 1.1; min-height: 2.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .rec-body .a { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-status { align-self: flex-start; margin-bottom: 4px; white-space: nowrap; max-width: 100%; }
+  .rec-body .t { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin-top: auto; padding-top: 6px; min-height: 24px; }
+  .rec .stamp-wrap { height: 54px; padding: 0 10px 8px; display: flex; align-items: center; }
+  .rec:not(.row):not(:has(.stamp-wrap))::after { content: ""; height: 54px; }
+  .held .rec-body .h4 { -webkit-line-clamp: none; }
+  .held .rec-body .a { white-space: normal; }
   .rec.row .rec-link { flex-direction: row; }
   .rec.row .cover { width: 84px; flex: none; border-bottom: none; border-right: var(--rule); }
+  .rec.row .h4 { min-height: 0; }
+  .rec.row .stamp-wrap { position: absolute; right: 0; bottom: 0; height: auto; padding: 0 8px 8px; pointer-events: none; }
+  .rec.row:has(.stamp-wrap) .t { padding-right: 104px; }
   .rec:hover { transform: translateY(-3px); box-shadow: 5px 5px 0 var(--color-type); }
   .rating { font-family: var(--font-mono); font-weight: 700; font-size: 14px; }
 
@@ -334,8 +350,11 @@
   body.holding [data-record]:not(.held) { opacity: .28; filter: saturate(.4); }
   [data-record].held { z-index: 20; }
   .pocket.held .card { transform: translateY(-40px); }
-  .held-only { display: none; }
-  [data-record].held .held-only { display: block; }
+  /* The record behind a card unfolds in height, so whatever sits below slides with it. */
+  .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s cubic-bezier(.2, .7, .2, 1), visibility .35s; }
+  /* the direct child stays free of padding and border, or a closed fold would keep their height */
+  .fold > * { min-height: 0; overflow: clip; overflow-clip-margin: 8px; }
+  .held .fold { grid-template-rows: 1fr; visibility: visible; }
   .detail { margin-top: 14px; border-top: 1px dashed var(--color-type); padding-top: 12px; }
   .ledger { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-family: var(--font-mono); font-size: 13px; }
   .ledger dt { text-transform: uppercase; letter-spacing: .08em; }
@@ -353,31 +372,33 @@
   .ink-started { color: var(--color-ink-started); }
   .ink-finished { color: var(--color-ink-finished); }
   .segbar { display: flex; height: 28px; border: var(--rule); margin: 6px 0; font-family: var(--font-mono); font-size: 13px; }
-  .segbar > span { display: flex; align-items: center; padding: 0 8px; border-right: var(--rule); background: var(--color-slip); overflow: hidden; white-space: nowrap; }
+  .segbar > span { display: flex; align-items: center; padding: 0 8px; border-right: var(--rule); overflow: hidden; white-space: nowrap; }
+  :where(.segbar > span) { background: var(--color-slip); } /* no specificity: .stock-* wins */
   .segbar > span:last-child { border-right: none; }
   .yearsel { display: inline-flex; border: var(--rule); margin-left: auto; flex-wrap: wrap; }
   .yearsel a, .yearsel button {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 72px; border: none;
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 72px; padding: 0 14px; border: none; white-space: nowrap;
     background: var(--color-slip); font-family: var(--font-mono); font-weight: 600; cursor: pointer; text-decoration: none;
   }
   .yearsel [aria-current], .yearsel [aria-pressed="true"] { background: var(--color-type); color: var(--color-slip); }
 
   /* ---------- months: overprinted stamps ---------- */
   .months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-  .month { border: var(--rule); padding: 8px 8px 10px; background: var(--color-d0); }
-  .month[data-d="1"] { background: var(--color-d1); }
-  .month[data-d="2"] { background: var(--color-d2); }
-  .month[data-d="3"] { background: var(--color-d3); }
-  .month[data-d="4"] { background: var(--color-d4); }
+  .month { border: var(--rule); padding: 8px 8px 10px; }
+  .month[data-d="0"] { background: var(--color-roll-0); }
+  .month[data-d="1"] { background: var(--color-roll-1); }
+  .month[data-d="2"] { background: var(--color-roll-2); }
+  .month[data-d="3"] { background: var(--color-roll-3); }
+  .month[data-d="4"] { background: var(--color-roll-4); }
+  .month.ahead { background: var(--color-paper); } /* still to come: not an empty month yet */
   .month h3 { margin: 0 0 6px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-  .month[data-d="4"] h3 { background: var(--color-slip); margin: -8px -8px 6px; padding: 4px 8px; border-bottom: var(--rule); }
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .days > i { aspect-ratio: 1; position: relative; display: flex; align-items: center; justify-content: center; }
   .days > i::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--color-type); opacity: .35; }
   .days > i.x::before, .days > i.today::before { display: none; }
   .days > i.today { outline: 2px solid var(--color-type); outline-offset: -1px; background: var(--color-slip); }
   .dot {
-    position: absolute; inset: -1px; border-radius: 50%; border: 2.5px solid currentColor; filter: url(#ink); mix-blend-mode: multiply;
+    position: absolute; inset: -1px; border-radius: 50%; border: 2.5px solid currentColor; filter: url(#ink);
     display: flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--font-dater); font-weight: 900; font-size: 11px; background: var(--color-slip);
   }
   .dot.s { color: var(--color-ink-started); }
@@ -461,6 +482,13 @@
   .dial span { font-size: 10px; letter-spacing: .04em; }
   .dial small { display: none; }
   .tally b { font-size: 52px; }
+  /* narrow cards: the stamp makes room for the 44px tab beside it */
+  .rec:not(.row) .stamp-wrap { padding-left: 6px; }
+  .rec:not(.row) .rec-body { padding-inline: 9px; }
+  .rec:not(.row) .t { font-size: 11.5px; letter-spacing: 0; white-space: nowrap; }
+  .rec-status { font-size: 10.5px; letter-spacing: 0; padding-inline: 5px; }
+  .rec:not(.row) .stamp.xs { font-size: 13px; padding-inline: 4px; }
+  .rec:not(.row) .stamp.xs.returned { font-size: 15px; width: min-content; white-space: normal; text-align: center; }
   .toast { bottom: 90px; max-width: calc(100% - 32px); }
   .stamp.big { font-size: 26px; }
   .finish-stamp { right: 10px; top: 10px; }

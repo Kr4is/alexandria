@@ -45,13 +45,14 @@
 
 {#- One book as an index card linking to its record.
     layout: 'card' (cover on top) or 'row' (cover on the left). -#}
-{% macro rec(book, layout='card', show_stamp=true, loading='lazy') %}
+{% macro rec(book, layout='card', show_stamp=true, loading='lazy', show_status=false) %}
 <article class="rec {{ 'row' if layout == 'row' else '' }}" data-book="{{ book.id }}">
     <a class="rec-link" href="{{ url_for('main.book_detail', book_id=book.id) }}">
         {{ cover(book, loading=loading) }}
         <div class="rec-body">
+            {% if show_status %}{{ status_tag(book.status, class='rec-status') }}{% endif %}
             <h3 class="h4">{{ book.title }}</h3>
-            {% if book.authors %}<p class="a m-0">{{ book.authors }}</p>{% endif %}
+            <p class="a m-0">{{ book.authors or 'Author not recorded' }}</p>
             <p class="t m-0">
                 {%- if book.page_count %}{{ book.page_count }} pp{% endif -%}
                 {%- if book.page_count and book.personal_rating %} · {% endif -%}
