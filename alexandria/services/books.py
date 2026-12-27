@@ -293,6 +293,11 @@ def mark_book_finished(book: Book) -> None:
     db.session.commit()
 
 
+def _form_date(value: datetime | None) -> str:
+    """A stored date the way the edit form posts it."""
+    return value.strftime('%Y-%m-%d') if value else ''
+
+
 def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
     """Apply POST form to book. Returns list of (message, category) tuples for errors."""
     flashes: list[tuple[str, str]] = []
@@ -305,19 +310,19 @@ def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
             book.date_finished = None
 
     date_added_str = form.get('date_added')
-    if date_added_str:
+    if date_added_str and date_added_str != _form_date(book.date_added):  # same day: keep its time
         try:
             book.date_added = datetime.strptime(date_added_str, '%Y-%m-%d').replace(tzinfo=UTC)
         except ValueError:
             flashes.append((gettext('Invalid date format for Date Added'), 'error'))
 
     date_finished_str = form.get('date_finished')
-    if date_finished_str:
+    if date_finished_str and date_finished_str != _form_date(book.date_finished):  # same day: keep its time
         try:
             book.date_finished = datetime.strptime(date_finished_str, '%Y-%m-%d').replace(tzinfo=UTC)
         except ValueError:
             flashes.append((gettext('Invalid date format for Date Finished'), 'error'))
-    elif new_status != BookStatus.READING:
+    elif not date_finished_str and new_status != BookStatus.READING:
         book.date_finished = None
 
     personal_rating_str = form.get('personal_rating', '').strip()

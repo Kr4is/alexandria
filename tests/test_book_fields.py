@@ -359,3 +359,20 @@ def test_public_review_migration_keeps_existing_books(app, make_book):
         upgrade()
         book = Book.query.one()
         assert (book.title, book.public_review) == ('Kept', None)
+
+
+def test_saving_the_form_unchanged_keeps_the_time_of_the_dates(app, auth_client, make_book):
+    from datetime import datetime
+    added, finished = datetime(2026, 3, 1, 9, 30), datetime(2026, 3, 9, 21, 15)
+    book_id = make_book(status='finished', date_added=added, date_started=added, date_finished=finished)
+    form = {'status': 'finished', 'date_added': '2026-03-01', 'date_started': '2026-03-01'}
+
+    def dates_after(day):
+        auth_client.post(f'/edit/{book_id}', data={**form, 'date_finished': day})
+        with app.app_context():
+            book = db.session.get(Book, book_id)
+            return book.date_added, book.date_finished
+
+    assert dates_after('2026-03-09') == (added, finished)
+    assert dates_after('2026-03-10') == (added, datetime(2026, 3, 10))
+    assert dates_after('') == (added, None)
