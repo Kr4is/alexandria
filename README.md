@@ -38,7 +38,8 @@ extend.
 - **Calendar**: a month view of what you started and finished.
 
 - **English, Spanish and Galician**: the interface follows the browser's language,
-  with a switcher in the header. Book data stays as catalogued.
+  with a switcher in the header. Each book shows its edition in
+  that language (title, cover and blurb) when there is one, and the copy you read when not.
 
 **Metrics and sharing**
 
@@ -203,6 +204,7 @@ cp .env.example .env
 | `GOOGLE_BOOKS_CACHE_TTL_SECONDS` | In-memory cache TTL for search and volume lookups (0 disables caching) | `3600` |
 | `REFRESH_LIBRARY_METADATA_ON_STARTUP` | Refresh all library metadata from Google Books on startup (1 API call per book) | `false` |
 | `STORE_COVERS_ON_STARTUP` | After the first request, store a local cover in the background for any book that lacks one (never runs a title search) | `1` |
+| `FIND_EDITIONS` | After the first request, and when you add a book, look up its editions in the other languages on Open Library (background) | `1` |
 | `COVERS_DIR` | Where covers are stored once downloaded and served from `/cover/<id>`; keep it on the persistent volume | `instance/covers` |
 | `DATABASE_URL` | SQLite database URI | `sqlite:///instance/alexandria.db` |
 | `READING_API_TOKEN` | Optional bearer token for the public JSON API. Unset leaves the API open, without your private notes | _(unset)_ |
@@ -224,6 +226,17 @@ it would store or change and saves nothing; run it again with `--apply` to save.
 
 A stored cover always wins and `repair` skips it. To replace one, delete
 `<COVERS_DIR>/<id>.jpg` and run `flask covers repair --apply` again.
+
+### Editions in other languages
+
+A book read in English shows its Spanish edition on the Spanish site, and so on. The
+app looks them up on Open Library in the background and only keeps a clear match;
+otherwise it shows the copy you read, and looks again after 90 days. Pages, progress,
+stats, exports and the API are always about the copy you read.
+
+To correct one, edit the book and fill in *In other languages*: a title, an ISBN or
+both. What you set there is never overwritten. `flask editions find` lists what it would
+find without saving; `--apply` saves it and `--refresh` looks again for every book.
 
 ## API
 

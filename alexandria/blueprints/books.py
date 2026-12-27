@@ -6,6 +6,7 @@ from alexandria.constants import BookStatus
 from alexandria.extensions import limiter
 from alexandria.integrations.google_books import SearchOutcome, get_book_details, search_books
 from alexandria.services import books as book_service
+from alexandria.services import editions
 from alexandria.services.isbn_lookup import lookup_by_isbn
 
 bp = Blueprint('books', __name__)
@@ -90,7 +91,7 @@ def scan_batch():
     existing = book_service.find_existing(isbn, details)
     if existing:
         return jsonify(result='owned', isbn=isbn, book_id=existing.id,
-                       title=existing.title, authors=existing.authors or '',
+                       title=existing.display_title, authors=existing.authors or '',
                        url=url_for('main.book_detail', book_id=existing.id))
     if not details:
         return jsonify(result='missing', isbn=isbn)
@@ -164,7 +165,8 @@ def edit_book(book_id):
         if not errors:
             flash(gettext('Book details updated successfully.'), 'success')
         return redirect(url_for('main.book_detail', book_id=book.id))
-    return render_template('edit_book.html', book=book, formats=book_service.BOOK_FORMATS)
+    return render_template('edit_book.html', book=book, formats=book_service.BOOK_FORMATS,
+                           editions=editions.for_form(book))
 
 
 @bp.route('/delete/<int:book_id>', methods=['POST'])

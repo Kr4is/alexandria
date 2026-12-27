@@ -1,4 +1,4 @@
-"""Command line tools: ``flask covers repair``."""
+"""Command line tools: ``flask covers repair`` and ``flask editions find``."""
 
 import time
 
@@ -6,8 +6,9 @@ import click
 from loguru import logger
 
 from alexandria.extensions import db
+from alexandria.integrations.open_library import LookupFailed
 from alexandria.models import Book
-from alexandria.services import cover_store
+from alexandria.services import cover_store, editions
 from alexandria.services.covers import find_cover
 
 PAUSE_SECONDS = 0.3  # be polite to the cover providers
@@ -65,3 +66,34 @@ def register_cli(app):
         saved = sum(cover_store.save(book.id, match.data) for book, match in to_store + changes)
         logger.info('covers repair: {} changed, {} stored', len(changes), saved)
         click.echo(f'Changed {len(changes)} URLs, stored {saved} covers.')
+
+    @app.cli.group('editions')
+    def editions_group():
+        """Editions of the books in the other languages of the interface."""
+
+    @editions_group.command('find')
+    @click.option('--apply', 'apply_', is_flag=True, help='Save what is found. Without it nothing changes.')
+    @click.option('--refresh', is_flag=True, help='Look again for the ones already found. Yours are never touched.')
+    def find(apply_, refresh):
+        """Look for the books that lack an edition in some language."""
+        found = failed = 0
+        for book in Book.query.order_by(Book.id).all():
+            langs = editions.due_languages(book, refresh)
+            if not langs:
+                continue
+            label = f'#{book.id} {book.title}'
+            try:
+                picks = editions.find_editions(book, langs)
+            except LookupFailed as exc:
+                failed += 1
+                click.echo(f'{label}: lookup failed ({exc})')
+                continue
+            for lang, pick in picks.items():
+                click.echo(f'{label}: {lang} -> {pick.title if pick else "none, your copy is shown"}')
+                found += bool(pick)
+            if apply_:
+                editions.save_picks(book, picks)
+            time.sleep(PAUSE_SECONDS)
+        click.echo(f'{found} editions found, {failed} lookups failed.')
+        if not apply_:
+            click.echo('Dry run. Run again with --apply to save these.')

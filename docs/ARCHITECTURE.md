@@ -142,8 +142,8 @@ page.
 ### Languages
 
 The interface is written in English and translated to Spanish and Galician with
-Flask-Babel (`alexandria/i18n.py`, catalogs in `alexandria/translations/`). Book
-data is never translated.
+Flask-Babel (`alexandria/i18n.py`, catalogs in `alexandria/translations/`). Books
+are not translated: each page shows their published edition in its language, if any.
 
 - **Which language**: `?lang=` in the URL, then the `lang` cookie (set by the
   switcher through `/language/<code>`), then the browser's `Accept-Language`,
@@ -159,6 +159,25 @@ data is never translated.
   `messages.po`, run it again and commit both `.po` and `.mo`. The tests fail if
   a string is untranslated or a `.mo` is stale.
 
+### Editions in other languages
+
+`Book` is the copy that was read. `BookEdition` holds the same book in another
+language of the interface, one row per language; a row without a title means it was
+looked for and there is none to show.
+
+- **Showing**: templates and share cards use `Book.display_title`,
+  `display_cover_url` and `display_description`, which fall back to the copy read.
+  They are read-only: never assign an edition's values to the `Book`. The API, the
+  exports, page counts, progress and stats use the plain fields.
+- **Finding**: `services/editions.py` goes from the ISBN (or a title search with a
+  shared author surname) to the Open Library work, and `services/edition_picker.py`
+  chooses the usual edition per language, or none if it is not clear. It runs in a
+  background thread, never while rendering a page. A failed request leaves no row, so
+  the book is tried again on the next start.
+- **Correcting**: what the librarian sets in the edit form is marked `manual` and
+  never overwritten.
+- **Covers**: `<COVERS_DIR>/<id>.<lang>.jpg`, served from `/cover/<id>/<lang>`.
+
 ## Data model
 
 ```mermaid
@@ -167,6 +186,18 @@ erDiagram
         int id PK
         string username UK
         string password_hash
+    }
+    BOOK ||--o{ BOOK_EDITION : "in other languages"
+    BOOK_EDITION {
+        int id PK
+        int book_id FK
+        string lang
+        string title
+        string isbn
+        string thumbnail
+        text description
+        bool manual
+        datetime checked_at
     }
     BOOK {
         int id PK

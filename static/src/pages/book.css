@@ -29,6 +29,8 @@
   }
   .bk-by { margin: -8px 0 0; font-size: clamp(18px, 1.7vw, 24px); font-weight: 500; }
 
+  .bk-copy { margin: -4px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+
   .bk-ledger {
     margin: 0; padding: 0 2px 2px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }

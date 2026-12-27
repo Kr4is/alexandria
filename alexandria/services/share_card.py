@@ -127,9 +127,9 @@ def card_etag(book, metrics: dict) -> str:
     """Hash of every input that changes the rendered card."""
     payload = json.dumps(
         [
-            CARD_VERSION, current_lang(), book.title, book.authors, metrics['status'],
+            CARD_VERSION, current_lang(), book.display_title, book.authors, metrics['status'],
             metrics['my_rating'], metrics['public_rating'], metrics['items'],
-            book.cover_url, book.cover_fallback_url, book.id,
+            book.display_cover_url, book.display_cover_fallback_url, book.id,
             metrics['started'].isoformat() if metrics['started'] else None,
         ],
         ensure_ascii=False,
@@ -162,14 +162,26 @@ def _usable(data: bytes | None, url: str = '') -> Image.Image | None:
 
 
 def fetch_cover(book) -> Image.Image | None:
-    """The stored cover if there is one, else download it; None on any failure."""
+    """The stored cover if there is one, else download it; None on any failure.
+
+    The edition in the language of the card goes first, then the one that was read.
+    """
+    edition = getattr(book, 'shown_edition', None)
+    if edition:
+        img = _first_cover(book.id, edition.lang, (edition.thumbnail,))
+        if img:
+            return img
+    return _first_cover(book.id, None, (book.remote_cover_url, book.cover_fallback_url))
+
+
+def _first_cover(book_id, lang, urls) -> Image.Image | None:
     try:
-        img = _usable(cover_store.read(book.id))
+        img = _usable(cover_store.read(book_id, lang))
         if img:
             return img
     except Exception as exc:  # noqa: BLE001
-        logger.debug('stored cover unreadable for book {}: {}', book.id, exc)
-    for url in (book.remote_cover_url, book.cover_fallback_url):
+        logger.debug('stored cover unreadable for book {}: {}', book_id, exc)
+    for url in urls:
         if not url:
             continue
         try:
@@ -360,7 +372,7 @@ def _typed_cover(draw, box, book):
     for ly in range(y + 56, y + h - 8, 28):
         draw.line((x + 4, ly, x + w - 4, ly), fill=RULE_SOFT, width=2)
     title_font, author_font = _font('mono', 22, 600), _font('mono', 20, 400)
-    lines = [(line, title_font) for line in _wrap(draw, book.title, title_font, w - 40)[:6]]
+    lines = [(line, title_font) for line in _wrap(draw, book.display_title, title_font, w - 40)[:6]]
     if book.authors:
         lines.append(('', author_font))
         lines += [(line, author_font) for line in _wrap(draw, f'— {book.authors}', author_font, w - 40)[:2]]
@@ -420,7 +432,7 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
     stamp_hw, stamp_hh = _stamp_reach(*stamp[:2]) if stamp else (0, 0)
     stamp_x, stamp_y = right + 5 - stamp_hw, slip_top - 36
     clear = (stamp_y - stamp_hh - 118, stamp_x - stamp_hw - left) if stamp else None
-    title_font, lines = _fit_title(draw, book.title, width, budget, clear=clear)
+    title_font, lines = _fit_title(draw, book.display_title, width, budget, clear=clear)
     line_h = round(title_font.size * 1.02)
     y = 118
     for line in lines:
@@ -484,6 +496,14 @@ def render_card(book, metrics: dict | None = None, cover: Image.Image | None = N
 LIBRARY_COVERS = 6
 
 
+def _stored_cover(book) -> tuple[int, str | None] | None:
+    """(book id, language) of the stored cover to show, preferring the language of the card."""
+    edition = book.shown_edition
+    if edition and cover_store.path_for(book.id, edition.lang).is_file():
+        return book.id, edition.lang
+    return (book.id, None) if cover_store.path_for(book.id).is_file() else None
+
+
 def library_metrics(now: datetime | None = None) -> dict:
     """What the library's own preview card shows: a few totals and the latest books with a stored cover."""
     year = (now or datetime.now(UTC)).year
@@ -500,13 +520,13 @@ def library_metrics(now: datetime | None = None) -> dict:
             (num(len(this_year)), gettext('Finished in %(year)s', year=year)),
             (num(sum(b.page_count or 0 for b in this_year)), gettext('Pages in %(year)s', year=year)),
         ],
-        'covers': [b.id for b in latest if cover_store.path_for(b.id).is_file()][:LIBRARY_COVERS],
+        'covers': [c for c in map(_stored_cover, latest) if c][:LIBRARY_COVERS],
         'year': year,
     }
 
 
 def library_etag(metrics: dict, name: str) -> str:
-    versions = [cover_store.local_url(i) for i in metrics['covers']]
+    versions = [cover_store.local_url(*c) for c in metrics['covers']]
     payload = json.dumps([CARD_VERSION, current_lang(), name, metrics['items'], versions], ensure_ascii=False)
     return hashlib.sha256(payload.encode()).hexdigest()[:32]
 
@@ -523,9 +543,9 @@ def render_library_card(metrics: dict, name: str) -> bytes:
 
     w, h, gap, y = 114, 171, 20, 266
     x = left
-    for book_id in metrics['covers']:
+    for book_id, lang in metrics['covers']:
         try:
-            cover = _usable(cover_store.read(book_id))
+            cover = _usable(cover_store.read(book_id, lang))
         except Exception as exc:  # noqa: BLE001 - a bad cover must never break the card
             logger.debug('library card skipped the cover of book {}: {}', book_id, exc)
             cover = None

@@ -27,6 +27,11 @@ def configure_app(app, root: Path) -> None:
         '0', 'false', 'no', 'off', '',
     )
 
+    # Look up, in the background, each book's edition in the other languages of the interface.
+    app.config['FIND_EDITIONS'] = os.getenv('FIND_EDITIONS', '1').strip().lower() not in (
+        '0', 'false', 'no', 'off', '',
+    )
+
     # Optional shared-secret bearer token for the JSON API. Left unset (the default),
     # the API is open but never returns private notes.
     app.config['READING_API_TOKEN'] = os.getenv('READING_API_TOKEN') or None

@@ -1,7 +1,8 @@
 """The interface in English, Spanish and Galician.
 
 The language of a page is, in order: ``?lang=`` (shared links), the ``lang`` cookie (the switcher in
-the header), the browser's preference, ``DEFAULT_LOCALE``. Book data is never translated.
+the header), the browser's preference, ``DEFAULT_LOCALE``. Books are never machine-translated: they show
+their published edition in that language, if there is one (``services/editions.py``).
 """
 import functools
 import re

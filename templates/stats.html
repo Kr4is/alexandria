@@ -48,7 +48,7 @@
     <a class="st-rec-link" href="{{ url_for('main.book_detail', book_id=book.id) }}">
         {{ cover(book, class='st-rec-cover') }}
         <span class="st-rec-text">
-            <span class="st-rec-title">{{ book.title }}</span>
+            <span class="st-rec-title">{{ book.display_title }}</span>
             <span class="st-rec-author">{{ book.authors or _('Unknown author') }}</span>
         </span>
     </a>
@@ -135,7 +135,7 @@
                             {%- if c is none -%}<i class="x"></i>
                             {%- else -%}
                             {%- set is_today = today.year == roll_year and today.month == m.month and today.day == c.day -%}
-                            <i class="{{ 'x' if c.events else '' }}{{ ' today' if is_today else '' }}"{% if c.events %} title="{% for e in c.events %}{{ _('Started') if e.kind == 'started' else _('Finished') }}: {{ e.book.title }}{{ '; ' if not loop.last }}{% endfor %}"{% endif %}>
+                            <i class="{{ 'x' if c.events else '' }}{{ ' today' if is_today else '' }}"{% if c.events %} title="{% for e in c.events %}{{ _('Started') if e.kind == 'started' else _('Finished') }}: {{ e.book.display_title }}{{ '; ' if not loop.last }}{% endfor %}"{% endif %}>
                                 {%- for e in c.events[:2] %}<em class="dot {{ 's' if e.kind == 'started' else 'f' }}"><b>{{ c.day }}</b></em>{% endfor -%}
                             </i>
                             {%- endif -%}
@@ -222,7 +222,7 @@
                 <ol class="st-pile-books" aria-label="{{ _('Books finished in %(year)s, first at the bottom', year=year) }}" reversed>
                     {% for b in books|reverse %}
                     <li style="--h: {{ '%.4f'|format((b.page_count or 300) / ns.max) }}; --len: {{ 80 + (b.id * 37) % 20 }}%; --dx: {{ (b.id * 53) % 13 - 6 }}px">
-                        <a href="{{ url_for('main.book_detail', book_id=b.id) }}" title="{{ b.title }}{% if b.page_count %} · {{ _('%(n)s pages', n=b.page_count|num) }}{% endif %}"><span>{{ b.title }}</span></a>
+                        <a href="{{ url_for('main.book_detail', book_id=b.id) }}" title="{{ b.display_title }}{% if b.page_count %} · {{ _('%(n)s pages', n=b.page_count|num) }}{% endif %}"><span>{{ b.display_title }}</span></a>
                     </li>
                     {% endfor %}
                 </ol>

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alexandria 1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 14:47+0100\n"
+"POT-Creation-Date: 2026-12-27 15:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: gl\n"
@@ -154,6 +154,13 @@ msgstr "Formato descoñecido"
 
 msgid "Shelves list is too long (200 characters max)"
 msgstr "A lista de andeis é longa de máis (máximo 200 caracteres)"
+
+#, python-format
+msgid "That ISBN is not valid: %(isbn)s"
+msgstr "Ese ISBN non é válido: %(isbn)s"
+
+msgid "Nothing found for that ISBN. Type the title as well."
+msgstr "Non se atopou nada con ese ISBN. Escribe tamén o título."
 
 msgid "Reading now"
 msgstr "Lendo agora"
@@ -687,6 +694,10 @@ msgstr "Sinatura"
 msgid "Cover of %(title)s"
 msgstr "Portada de %(title)s"
 
+#, python-format
+msgid "My copy: %(title)s"
+msgstr "O meu exemplar: %(title)s"
+
 msgid "Format"
 msgstr "Formato"
 
@@ -999,6 +1010,27 @@ msgstr "Data de alta na biblioteca"
 
 msgid "On:"
 msgstr "O:"
+
+msgid "In other languages"
+msgstr "Noutros idiomas"
+
+msgid ""
+"The title and cover shown when the site is read in that language. Leave "
+"both empty to show your copy instead."
+msgstr ""
+"O título e a portada que se ven ao ler a web nese idioma. Déixaos "
+"baleiros para amosar o teu exemplar."
+
+#, python-format
+msgid "Title in %(language)s"
+msgstr "Título en %(language)s"
+
+#, python-format
+msgid "ISBN in %(language)s"
+msgstr "ISBN en %(language)s"
+
+msgid "Used to fetch the cover, and the title if you leave it empty."
+msgstr "Serve para buscar a portada, e o título se o deixas baleiro."
 
 msgid "Save the card"
 msgstr "Gardar a ficha"

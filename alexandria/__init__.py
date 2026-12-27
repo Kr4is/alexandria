@@ -13,7 +13,7 @@ from alexandria.cli import register_cli
 from alexandria.config import configure_app
 from alexandria.extensions import csrf, db, limiter, login_manager, migrate
 from alexandria.filters import register_template_filters
-from alexandria.services import cover_backfill
+from alexandria.services import cover_backfill, editions
 
 
 def create_app() -> Flask:
@@ -71,6 +71,11 @@ def create_app() -> Flask:
         @app.before_request
         def _start_cover_backfill():
             cover_backfill.start_once(app)
+
+    if app.config['FIND_EDITIONS']:
+        @app.before_request
+        def _start_edition_lookup():
+            editions.start_once(app)
 
     with app.app_context():
         run_startup_bootstrap(root)

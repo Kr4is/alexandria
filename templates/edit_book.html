@@ -10,7 +10,7 @@
     ('past', status_label('past'), _('Read in the past, no dates')),
 ] %}
 
-{% block title %}{{ _('Edit %(title)s', title=book.title) }} · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ _('Edit %(title)s', title=book.display_title) }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block content %}
 <div class="ed">
@@ -20,7 +20,7 @@
         {{ cover(book, class='ed-cover', loading='eager') }}
         <div class="ed-bib">
             <p class="kicker m-0">{{ _('Catalogue card') }} · {{ _('No.') }} {{ book.id }}</p>
-            <h1 class="ed-title">{{ book.title }}</h1>
+            <h1 class="ed-title">{{ book.display_title }}</h1>
             <p class="ed-by">{{ book.authors or _('Author unknown') }}</p>
             <dl class="ledger">
                 {% if book.page_count %}<dt>{{ _('Pages') }}</dt><dd>{{ book.page_count }}</dd>{% endif %}
@@ -140,6 +140,26 @@
                 {% endfor %}
             </p>
             {% endif %}
+        </section>
+
+        <section class="ed-sec" aria-labelledby="ed-editions">
+            <h2 class="ed-h" id="ed-editions">{{ _('In other languages') }}</h2>
+            <p class="hint" id="editions-hint">{{ _('The title and cover shown when the site is read in that language. Leave both empty to show your copy instead.') }}</p>
+            {% for lang, edition in editions %}
+            <div class="ed-grid two">
+                <div class="field">
+                    <label for="edition_title_{{ lang }}">{{ _('Title in %(language)s', language=lang|language_display) }}</label>
+                    <input type="text" name="edition_title_{{ lang }}" id="edition_title_{{ lang }}" class="input" maxlength="200" lang="{{ lang }}"
+                        aria-describedby="editions-hint" value="{{ edition.title or '' if edition else '' }}">
+                </div>
+                <div class="field">
+                    <label for="edition_isbn_{{ lang }}">{{ _('ISBN in %(language)s', language=lang|language_display) }}</label>
+                    <input type="text" name="edition_isbn_{{ lang }}" id="edition_isbn_{{ lang }}" class="input" maxlength="20" inputmode="numeric"
+                        aria-describedby="edition_isbn_{{ lang }}-hint" value="{{ edition.isbn or '' if edition else '' }}">
+                    <p class="hint" id="edition_isbn_{{ lang }}-hint">{{ _('Used to fetch the cover, and the title if you leave it empty.') }}</p>
+                </div>
+            </div>
+            {% endfor %}
         </section>
 
         <div class="ed-actions">
