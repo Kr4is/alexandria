@@ -27,7 +27,7 @@
 <div class="ix-rec{{ ' row' if layout == 'row' }}{{ ' ix-late' if late }}" data-record>
     {{ rec(book, layout=layout, show_status=show_status) }}
     <button type="button" class="ix-pull" data-hold aria-expanded="false" aria-controls="{{ did }}">
-        <span aria-hidden="true">+</span><span class="sr-only">{{ _('Pull the record for %(title)s', title=book.title) }}</span>
+        <span aria-hidden="true">+</span><span class="sr-only">{{ _('Pull the record for %(title)s', title=book.display_title) }}</span>
     </button>
     <div class="fold" id="{{ did }}"><div><div class="ix-detail">
         <dl class="ledger">
@@ -61,11 +61,11 @@
             {{ status_post(book, 'reading', _('Read again')) }}
             {% elif book.status == 'reading' %}
             <button type="button" class="btn-line" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Stamp finished') }}</button>
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Stamp finished') }}</button>
             {% endif %}
             <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">{{ _('Edit record') }}</a>
             <button type="button" class="btn-line" data-confirm="delete"
-                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Withdraw') }}</button>
+                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Withdraw') }}</button>
         </div>
         {% endif %}
     </div></div></div>
@@ -113,7 +113,7 @@
                 {{ cover(book, loading='eager' if n == 1 else 'lazy', fetchpriority='high' if n == 1 else '') }}
             </a>
             <div class="ix-min">
-                <h3 id="{{ tid }}"><a class="ix-title" href="{{ url_for('main.book_detail', book_id=book.id) }}">{{ book.title }}</a></h3>
+                <h3 id="{{ tid }}"><a class="ix-title" href="{{ url_for('main.book_detail', book_id=book.id) }}">{{ book.display_title }}</a></h3>
                 <p class="by">{{ book.authors or _('Author not recorded') }}</p>
                 {% set meta = [format_label(book.format) if book.format else None, book.published_year]|select|list %}
                 {% if meta %}<p class="meta">{{ meta|join(' · ') }}</p>{% endif %}
@@ -133,7 +133,7 @@
             <span class="now" aria-hidden="true">{{ cp }}</span>
             <span class="of">{{ _('page %(page)s of %(total)s', page=cp, total=pc) }}{% if pc > cp %} · {{ _('%(n)s to go', n=pc - cp) }}{% endif %}</span>
         </div>
-        <div class="ruler"{% if has_progress %} role="progressbar" aria-label="{{ _('Progress in %(title)s', title=book.title) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="{{ _('page %(page)s of %(total)s', page=cp, total=pc) }}"{% else %} aria-hidden="true"{% endif %}>
+        <div class="ruler"{% if has_progress %} role="progressbar" aria-label="{{ _('Progress in %(title)s', title=book.display_title) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="{{ _('page %(page)s of %(total)s', page=cp, total=pc) }}"{% else %} aria-hidden="true"{% endif %}>
             <div class="fill" style="width: {{ pct }}%"></div>
             <span class="pct">{{ pct }}%</span>
         </div>
@@ -172,7 +172,7 @@
             </button>
             {% if auth %}
             <button type="button" class="btn-line" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Finish · stamp red') }}</button>
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Finish · stamp red') }}</button>
             {{ status_post(book, 'paused', _('Pause')) }}
             {% endif %}
         </div>
@@ -195,7 +195,7 @@
             <div class="ix-acts row">
                 <a class="btn-line" href="{{ url_for('books.edit_book', book_id=book.id) }}">{{ _('Edit record') }}</a>
                 <button type="button" class="btn-line" data-confirm="delete"
-                    data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Withdraw') }}</button>
+                    data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Withdraw') }}</button>
             </div>
             {% endif %}
         </div></div></div>

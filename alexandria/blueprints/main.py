@@ -26,9 +26,12 @@ PRIVATE_EXPORT_FIELDS = ('personal_notes', 'shelves', 'current_page')
 
 
 @bp.route('/cover/<int:book_id>')
-def cover_file(book_id):
+@bp.route('/cover/<int:book_id>/<lang>')
+def cover_file(book_id, lang=None):
     """The stored cover. The ?v=<mtime> in the URL makes it safe to cache for a year."""
-    path = cover_store.path_for(book_id)
+    if lang is not None and lang not in LANGUAGES:
+        abort(404)
+    path = cover_store.path_for(book_id, lang)
     if not path.is_file():
         abort(404)
     return send_file(path, mimetype='image/jpeg', max_age=31536000, conditional=True)

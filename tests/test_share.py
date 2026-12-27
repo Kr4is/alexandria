@@ -201,7 +201,7 @@ def _book(**kw):
                     date_added=datetime.now(UTC) - timedelta(days=30), date_started=None, date_finished=None,
                     average_rating=4.0, personal_rating=None, status='tbr')
     defaults.update(kw)
-    return SimpleNamespace(**defaults)
+    return SimpleNamespace(display_title=defaults['title'], **defaults)
 
 
 @pytest.mark.parametrize('status,expected', [
@@ -333,7 +333,7 @@ def test_library_card_renders_and_revalidates(app, client, make_book):
     book = make_book(status='finished', date_finished=datetime.now(UTC), page_count=300)
     with app.app_context():
         share_card.cover_store.save(book, _png((300, 450)))
-        assert share_card.library_metrics()['covers'] == [book]
+        assert share_card.library_metrics()['covers'] == [(book, None)]
     resp = client.get('/library.png')
     assert resp.mimetype == 'image/png'
     assert Image.open(io.BytesIO(resp.data)).size == (1200, 630)

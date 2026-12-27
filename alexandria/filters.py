@@ -35,7 +35,7 @@ def register_template_filters(app):
     @app.template_filter('cover_for')
     def cover_for_filter(book):
         if hasattr(book, 'cover_url'):
-            return book.cover_url
+            return getattr(book, 'display_cover_url', None) or book.cover_url
         return resolve_cover_url(
             thumbnail=book.get('thumbnail'),
             google_books_id=book.get('google_books_id'),
@@ -53,7 +53,7 @@ def register_template_filters(app):
     @app.template_filter('cover_fallback_for')
     def cover_fallback_for_filter(book):
         if hasattr(book, 'cover_fallback_url'):
-            return book.cover_fallback_url
+            return getattr(book, 'display_cover_fallback_url', None) or book.cover_fallback_url
         return resolve_cover_fallback_url(
             thumbnail=book.get('thumbnail'),
             google_books_id=book.get('google_books_id'),

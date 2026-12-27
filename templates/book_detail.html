@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import cover, social, stamp, status_tag, stars with context %}
 
-{% block title %}{{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ book.display_title }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block social %}
-    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description,
-              url_for('share.card_png', book_id=book.id, v=etag[:8], lang=link_lang(), _external=True), _('Share card for %(title)s', title=book.title),
+    {{ social(book.display_title ~ (' · ' ~ book.authors if book.authors else ''), description,
+              url_for('share.card_png', book_id=book.id, v=etag[:8], lang=link_lang(), _external=True), _('Share card for %(title)s', title=book.display_title),
               url_for('main.book_detail', book_id=book.id, _external=True), type='book') }}
 {% endblock %}
 
@@ -53,12 +53,16 @@
 
     <div class="bk-body">
         <div class="bk-cover">
-            {{ cover(book, alt=_('Cover of %(title)s', title=book.title), loading='eager', fetchpriority='high') }}
+            {{ cover(book, alt=_('Cover of %(title)s', title=book.display_title), loading='eager', fetchpriority='high') }}
         </div>
 
         <div class="bk-info">
-            <h1 id="bk-title" class="bk-title">{{ book.title }}</h1>
+            <h1 id="bk-title" class="bk-title">{{ book.display_title }}</h1>
             <p class="bk-by">{% if book.authors %}{{ _('by %(author)s', author=book.authors) }}{% else %}{{ _('Author not recorded') }}{% endif %}</p>
+
+            {% if book.shown_edition %}
+            <p class="bk-copy mono">{{ _('My copy: %(title)s', title=book.title) }}{% if book.language %} · {{ book.language|language_display }}{% endif %}</p>
+            {% endif %}
 
             <dl class="bk-ledger">
                 <div><dt>{{ _('Call no.') }}</dt><dd>{{ call_no }}</dd></div>
@@ -104,7 +108,7 @@
                     <span class="of">{{ (_('stopped at page %(page)s of %(total)s', page=book.current_page or 0, total=book.page_count|num)) if status == 'dnf' else _('page %(page)s of %(total)s', page=book.current_page or 0, total=book.page_count|num) }}</span>
                 </div>
                 {% set pct = m.progress_pct or 0 %}
-                <div class="ruler" role="progressbar" aria-label="{{ _('Progress in %(title)s', title=book.title) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="{{ _('page %(page)s of %(total)s', page=book.current_page or 0, total=book.page_count) }}">
+                <div class="ruler" role="progressbar" aria-label="{{ _('Progress in %(title)s', title=book.display_title) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-valuetext="{{ _('page %(page)s of %(total)s', page=book.current_page or 0, total=book.page_count) }}">
                     <div class="fill" style="width: {{ pct }}%"></div>
                     <span class="pct">{{ pct }}%</span>
                 </div>
@@ -170,13 +174,13 @@
             {{ status_btn('reading', _('Check out · start reading'), 'btn-stamp') }}
         {% elif status == 'reading' %}
             <button type="button" class="btn-stamp" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Stamp finished') }}</button>
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Stamp finished') }}</button>
             {{ status_btn('paused', _('Pause')) }}
             {{ status_btn('dnf', _('Return unread')) }}
         {% elif status == 'paused' %}
             {{ status_btn('reading', _('Resume reading'), 'btn-stamp') }}
             <button type="button" class="btn-line" data-confirm="finish"
-                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Stamp finished') }}</button>
+                data-action="{{ url_for('books.finish_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Stamp finished') }}</button>
             {{ status_btn('dnf', _('Return unread')) }}
         {% elif status == 'dnf' %}
             {{ status_btn('reading', _('Check out again'), 'btn-stamp') }}
@@ -188,7 +192,7 @@
         <span class="bk-desk-end">
             <a href="{{ url_for('books.edit_book', book_id=book.id) }}" class="btn-line">{{ _('Edit record') }}</a>
             <button type="button" class="btn-line bk-withdraw" data-confirm="delete"
-                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.title }}">{{ _('Withdraw') }}</button>
+                data-action="{{ url_for('books.delete_book', book_id=book.id) }}" data-title="{{ book.display_title }}">{{ _('Withdraw') }}</button>
         </span>
     </div>
     {% endif %}
@@ -213,11 +217,11 @@
 {# ── Description ── #}
 <section class="sec" aria-labelledby="bk-about-h">
     <div class="sec-head"><h2 id="bk-about-h">{{ _('About the book') }}</h2></div>
-    {% set plain_desc = book.description|book_plaintext %}
+    {% set plain_desc = book.display_description|book_plaintext %}
     {% if plain_desc %}
     {% set long = plain_desc|length > 600 %}
     <div class="bk-desc{% if long %} is-long{% endif %}" id="bk-desc" data-desc>
-        {% for p in book.description|book_paragraphs %}<p>{{ p }}</p>{% endfor %}
+        {% for p in book.display_description|book_paragraphs %}<p>{{ p }}</p>{% endfor %}
     </div>
     {% if long %}
     <button type="button" class="btn-line bk-more" data-desc-toggle aria-controls="bk-desc" aria-expanded="false" hidden>{{ _('Read the full description') }}</button>

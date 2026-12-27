@@ -17,7 +17,7 @@
     the image. Size it from outside (width on the element or its parent). -#}
 {% macro cover(book, class='', alt='', loading='lazy', fetchpriority='') %}
 <div class="cover {{ class }}">
-    <span class="nocover" aria-hidden="true">{{ book.title }}{% if book.authors %}<br>— {{ book.authors }}{% endif %}</span>
+    <span class="nocover" aria-hidden="true">{{ book.display_title or book.title }}{% if book.authors %}<br>— {{ book.authors }}{% endif %}</span>
     {{ cover_img(book, alt=alt, loading=loading, fetchpriority=fetchpriority) }}
 </div>
 {% endmacro %}
@@ -68,7 +68,7 @@
         {{ cover(book, loading=loading) }}
         <div class="rec-body">
             {% if show_status %}{{ status_tag(book.status, class='rec-status') }}{% endif %}
-            <h3 class="h4">{{ book.title }}</h3>
+            <h3 class="h4">{{ book.display_title }}</h3>
             <p class="a m-0">{{ book.authors or _('Author not recorded') }}</p>
             <p class="t m-0">
                 {%- if book.page_count %}{{ _('%(n)s pp', n=book.page_count) }}{% endif -%}

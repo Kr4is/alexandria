@@ -19,6 +19,7 @@ from alexandria import create_app  # noqa: E402
 from alexandria.constants import BookStatus  # noqa: E402
 from alexandria.extensions import db  # noqa: E402
 from alexandria.models import Book  # noqa: E402
+from alexandria.services.books import delete_book  # noqa: E402
 
 MARKER = 'demo-'
 OPEN_LIBRARY = 'https://covers.openlibrary.org/b/isbn/{}-L.jpg'
@@ -185,9 +186,9 @@ def main(argv=None) -> int:
     with app.app_context():
         deleted = 0
         if args.reset:
-            deleted = Book.query.filter(Book.google_books_id.startswith(MARKER)).delete(
-                synchronize_session=False)
-            db.session.commit()
+            for book in Book.query.filter(Book.google_books_id.startswith(MARKER)).all():
+                delete_book(book)  # with its covers and editions: SQLite reuses ids
+                deleted += 1
 
         existing = {gid for (gid,) in db.session.query(Book.google_books_id)
                     .filter(Book.google_books_id.startswith(MARKER))}

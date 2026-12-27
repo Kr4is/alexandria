@@ -4,9 +4,9 @@ from flask_babel import gettext
 
 from alexandria.constants import BookStatus
 from alexandria.extensions import db
-from alexandria.i18n import N_
-from alexandria.models import Book
-from alexandria.services import cover_store
+from alexandria.i18n import N_, current_lang
+from alexandria.models import Book, BookEdition
+from alexandria.services import cover_store, editions
 from alexandria.services.covers import improve_cover
 
 
@@ -72,7 +72,8 @@ def filter_books(q: str | None = None, status: str | None = None,
     if q:
         like = f'%{q}%'
         query = query.filter(
-            db.or_(Book.title.ilike(like), Book.authors.ilike(like))
+            db.or_(Book.title.ilike(like), Book.authors.ilike(like),
+                   Book.editions.any(BookEdition.title.ilike(like)))
         )
     if status and status in BookStatus.ALL:
         query = query.filter_by(status=status)
@@ -87,10 +88,18 @@ def filter_books(q: str | None = None, status: str | None = None,
     if min_rating:
         query = query.filter(Book.personal_rating >= min_rating)
 
+    # titles sort as they are shown: by the edition in the language of the page
+    lang = current_lang()
+    if sort in ('title_asc', 'title_desc'):
+        query = query.outerjoin(BookEdition, db.and_(
+            BookEdition.book_id == Book.id, BookEdition.lang == lang,
+            db.or_(Book.language.is_(None), db.not_(Book.language.istartswith(lang)))))
+    shown_title = db.func.coalesce(BookEdition.title, Book.title)
+
     sort_map = {
         'date_added_desc': Book.date_added.desc(),
-        'title_asc': Book.title.asc(),
-        'title_desc': Book.title.desc(),
+        'title_asc': shown_title.asc(),
+        'title_desc': shown_title.desc(),
         'date_finished_desc': Book.date_finished.desc().nulls_last(),
         'rating_desc': Book.personal_rating.desc().nulls_last(),
         'pages_desc': Book.page_count.desc().nulls_last(),
@@ -199,6 +208,7 @@ def add_book_from_api_details(details: dict, status: str = BookStatus.READING) -
     db.session.add(new_book)
     db.session.commit()
     improve_cover(new_book)
+    editions.look_up_soon(new_book.id)
     return new_book
 
 
@@ -254,7 +264,8 @@ def books_on_shelf(name: str) -> list[Book]:
         return []
     # Matched in Python: SQLite's LIKE is only ASCII case-insensitive.
     # ponytail: scans every shelved book; fine for a personal library, index a shelf table if it grows.
-    candidates = Book.query.filter(Book.shelves.isnot(None)).order_by(Book.title.asc()).all()
+    candidates = Book.query.filter(Book.shelves.isnot(None)).all()
+    candidates.sort(key=lambda b: b.display_title)
     return [b for b in candidates if wanted in (s.casefold() for s in _split_shelves(b.shelves))]
 
 
@@ -327,6 +338,7 @@ def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
         book.public_review = form['public_review'].strip() or None
 
     _apply_reading_fields(book, form, old_page, old_started, flashes)
+    editions.update_from_form(book, form, flashes)
 
     db.session.commit()
     return flashes

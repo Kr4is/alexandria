@@ -3,10 +3,10 @@
 {% set page_url = url_for('share.book_share', book_id=book.id, lang=link_lang(), _external=True) %}
 {% set card_url = url_for('share.card_png', book_id=book.id, v=etag[:8], lang=link_lang(), _external=True) %}
 
-{% block title %}{{ book.title }} · {{ config['APP_NAME'] }}{% endblock %}
+{% block title %}{{ book.display_title }} · {{ config['APP_NAME'] }}{% endblock %}
 
 {% block social %}
-    {{ social(book.title ~ (' · ' ~ book.authors if book.authors else ''), description, card_url, _('Share card for %(title)s', title=book.title), page_url, type='book') }}
+    {{ social(book.display_title ~ (' · ' ~ book.authors if book.authors else ''), description, card_url, _('Share card for %(title)s', title=book.display_title), page_url, type='book') }}
     <link rel="canonical" href="{{ page_url }}">
 {% endblock %}
 
@@ -15,7 +15,7 @@
 
 <article class="sh" aria-labelledby="sh-title">
     <div class="sh-cover">
-        {{ cover(book, alt=_('Cover of %(title)s', title=book.title), loading='eager', fetchpriority='high') }}
+        {{ cover(book, alt=_('Cover of %(title)s', title=book.display_title), loading='eager', fetchpriority='high') }}
     </div>
 
     <div class="sh-info">
@@ -23,7 +23,7 @@
             <span class="kicker">{{ _('From the library') }} · MS-{{ book.id }}</span>
             {{ status_tag(book.status) }}
         </div>
-        <h1 id="sh-title" class="bk-title">{{ book.title }}</h1>
+        <h1 id="sh-title" class="bk-title">{{ book.display_title }}</h1>
         {% if book.authors %}<p class="bk-by">{{ _('by %(author)s', author=book.authors) }}</p>{% endif %}
 
         {% if book.status == 'finished' and book.date_finished %}
@@ -75,7 +75,7 @@
 <section class="sec" aria-labelledby="preview-title">
     <div class="sec-head"><h2 id="preview-title">{{ _('The share card') }}</h2><span class="aside">{{ _('1200 × 630 PNG') }}</span></div>
     <figure class="sh-card">
-        <img src="{{ card_url }}" alt="{{ _('Share card for %(title)s', title=book.title) }}: {{ description }}" width="1200" height="630" loading="lazy">
+        <img src="{{ card_url }}" alt="{{ _('Share card for %(title)s', title=book.display_title) }}: {{ description }}" width="1200" height="630" loading="lazy">
         <figcaption>{{ _('This is the image that appears when the link is shared.') }}</figcaption>
     </figure>
 </section>
@@ -85,7 +85,7 @@
 <script>
     (function () {
         var url = {{ page_url|tojson }};
-        var title = {{ book.title|tojson }};
+        var title = {{ book.display_title|tojson }};
         var msg = document.getElementById('status-msg');
         var copy = document.getElementById('copy-btn');
         var share = document.getElementById('share-btn');

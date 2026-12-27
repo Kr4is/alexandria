@@ -5,6 +5,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from alexandria.constants import BookStatus
 from alexandria.extensions import db
+from alexandria.i18n import current_lang
 from alexandria.services import cover_store
 from alexandria.utils.covers import resolve_cover_fallback_url, resolve_cover_url
 
@@ -44,6 +45,45 @@ class Book(db.Model):
     date_started = db.Column(db.DateTime, nullable=True)
     format = db.Column(db.String(20), nullable=True)  # paper | ebook | audiobook
     shelves = db.Column(db.String(200), nullable=True)  # comma-separated, like categories
+
+    # selectin: lists show the edition of every book, one query for all of them
+    editions = db.relationship('BookEdition', back_populates='book', lazy='selectin',
+                               cascade='all, delete-orphan')
+
+    # --- as shown to a visitor: the edition in the language of the page, if there is one ---
+    # Everything else (API, exports, pages, progress, stats) is about the edition that was read.
+
+    @property
+    def base_language(self):
+        """'pt' for 'pt-BR'; None if unknown."""
+        return (self.language or '').lower().split('-')[0] or None
+
+    @property
+    def shown_edition(self):
+        lang = current_lang()
+        if lang == self.base_language:
+            return None
+        return next((e for e in self.editions if e.lang == lang and e.title), None)
+
+    @property
+    def display_title(self):
+        edition = self.shown_edition
+        return edition.title if edition else self.title
+
+    @property
+    def display_description(self):
+        edition = self.shown_edition
+        return (edition.description if edition else None) or self.description
+
+    @property
+    def display_cover_url(self):
+        edition = self.shown_edition
+        return (edition.cover_url if edition else None) or self.cover_url
+
+    @property
+    def display_cover_fallback_url(self):
+        edition = self.shown_edition
+        return self.cover_url if edition and edition.cover_url else self.cover_fallback_url
 
     @property
     def cover_url(self):
@@ -91,3 +131,25 @@ class Book(db.Model):
             'format': self.format,
             'shelves': self.shelves,
         }
+
+
+class BookEdition(db.Model):
+    """The same book in another language of the interface. Without a title: looked for, none to show."""
+
+    __table_args__ = (db.UniqueConstraint('book_id', 'lang', name='uq_book_edition_book_lang'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    book_id = db.Column(db.Integer, db.ForeignKey('book.id', ondelete='CASCADE'), nullable=False)
+    lang = db.Column(db.String(5), nullable=False)
+    title = db.Column(db.String(200), nullable=True)
+    isbn = db.Column(db.String(20), nullable=True)
+    thumbnail = db.Column(db.String(500), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    manual = db.Column(db.Boolean, nullable=False, default=False)  # set by the librarian: never overwritten
+    checked_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
+
+    book = db.relationship('Book', back_populates='editions')
+
+    @property
+    def cover_url(self):
+        return cover_store.local_url(self.book_id, self.lang) or self.thumbnail
