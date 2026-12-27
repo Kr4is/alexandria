@@ -10,7 +10,7 @@ The machine-readable description is served at `GET /api/openapi.json`.
 Authentication is optional and controlled by the `READING_API_TOKEN` environment
 variable.
 
-- **Unset (default)**: every endpoint is open.
+- **Unset (default)**: every endpoint is open, and `personal_notes` is always `null`.
 - **Set**: every `/api/*` request must send `Authorization: Bearer <token>`. A missing or
   wrong token returns `401`.
 
@@ -202,8 +202,8 @@ Shared by every endpoint that returns books.
 | `format` | string | `paper`, `ebook`, `audiobook` or `null` |
 | `shelves` | string | Comma-separated custom shelves, or `null` |
 | `personal_rating` | number | Your rating, or `null` |
-| `personal_notes` | string | Your private notes, or `null` |
+| `public_review` | string | Your public review, or `null` |
+| `personal_notes` | string | Your private notes; `null` unless the request carries a valid token |
 
-Note that the API is public when no token is configured, so `personal_notes` is
-visible to anyone who can reach the server. Set `READING_API_TOKEN` if the
-instance is exposed to the internet.
+Private notes need `READING_API_TOKEN` to be set on the server and sent with the
+request. Every other field is already visible on the public web pages.

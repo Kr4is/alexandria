@@ -205,7 +205,7 @@ cp .env.example .env
 | `STORE_COVERS_ON_STARTUP` | After the first request, store a local cover in the background for any book that lacks one (never runs a title search) | `1` |
 | `COVERS_DIR` | Where covers are stored once downloaded and served from `/cover/<id>`; keep it on the persistent volume | `instance/covers` |
 | `DATABASE_URL` | SQLite database URI | `sqlite:///instance/alexandria.db` |
-| `READING_API_TOKEN` | Optional bearer token for the public JSON API. Unset leaves the API open | _(unset)_ |
+| `READING_API_TOKEN` | Optional bearer token for the public JSON API. Unset leaves the API open, without your private notes | _(unset)_ |
 | `FLASK_ENV` | Set to `production` to mark session cookies as `Secure` (serve over HTTPS) | _(unset)_ |
 | `ADMINER_PASSWORD` | Password for the optional Adminer service in `docker-compose.yml` | _(see `.env.example`)_ |
 

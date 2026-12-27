@@ -194,6 +194,14 @@
     {% endif %}
 </article>
 
+{# ── Public review ── #}
+{% if book.public_review %}
+<section class="sec" aria-labelledby="bk-review-h">
+    <div class="sec-head"><h2 id="bk-review-h">{{ _('My review') }}</h2></div>
+    <p class="bk-review">{{ book.public_review }}</p>
+</section>
+{% endif %}
+
 {# ── Private notes (owner only) ── #}
 {% if owner and book.personal_notes %}
 <section class="sec" aria-labelledby="bk-notes-h">

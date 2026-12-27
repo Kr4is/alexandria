@@ -22,20 +22,33 @@ def _parse_date_param(raw: str | None, name: str) -> datetime | None:
         raise ValueError(f"Invalid '{name}' value {raw!r}; expected format YYYY-MM-DD.") from None
 
 
-def _check_authorized() -> bool:
-    """Return True if the request is allowed through.
-
-    When READING_API_TOKEN is unset, the endpoint stays fully open (matching
-    the existing public /export.<fmt> route). When set, a matching
-    'Authorization: Bearer <token>' header is required.
-    """
+def _has_valid_token() -> bool:
+    """True only when a token is configured and the request carries it."""
     token = current_app.config.get('READING_API_TOKEN')
     if not token:
-        return True
+        return False
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
         return False
     return hmac.compare_digest(auth_header[len('Bearer '):].encode(), token.encode())
+
+
+def _check_authorized() -> bool:
+    """Return True if the request is allowed through.
+
+    When READING_API_TOKEN is unset, the API is open, without the private fields
+    (see ``_book_dict``). When set, a matching 'Authorization: Bearer <token>'
+    header is required.
+    """
+    return not current_app.config.get('READING_API_TOKEN') or _has_valid_token()
+
+
+def _book_dict(book: Book) -> dict:
+    """``Book.to_dict()`` with the private notes blanked unless the caller sent the token."""
+    data = book.to_dict()
+    if not _has_valid_token():
+        data['personal_notes'] = None
+    return data
 
 
 @bp.route('/api/reading-activity')
@@ -81,8 +94,8 @@ def reading_activity():
             'since': since.strftime('%Y-%m-%d') if since else None,
             'until': until.strftime('%Y-%m-%d') if until else None,
         },
-        'books_finished': [b.to_dict() for b in finished_in_period],
-        'currently_reading': [b.to_dict() for b in currently_reading],
+        'books_finished': [_book_dict(b) for b in finished_in_period],
+        'currently_reading': [_book_dict(b) for b in currently_reading],
         'stats': {
             'books_finished_count': stats.total_books,
             'total_pages': stats.total_pages,
@@ -180,7 +193,7 @@ def _book_metrics(book: Book) -> dict:
 
 
 def _book_payload(book: Book) -> dict:
-    return {**book.to_dict(), 'external_links': _external_links(book), 'metrics': _book_metrics(book)}
+    return {**_book_dict(book), 'external_links': _external_links(book), 'metrics': _book_metrics(book)}
 
 
 def _filtered_books_query(args):
@@ -321,7 +334,9 @@ def _openapi_schemas() -> dict:
             'published_year': _NULLABLE_STR, 'language': _NULLABLE_STR, 'average_rating': _NUM,
             'status': {'type': 'string', 'enum': list(BookStatus.ALL)},
             'date_added': _DATE_NULL, 'date_finished': _DATE_NULL,
-            'personal_rating': _NUM, 'personal_notes': _NULLABLE_STR,
+            'personal_rating': _NUM, 'public_review': _NULLABLE_STR,
+            'personal_notes': {**_NULLABLE_STR,
+                               'description': 'Private notes; null unless a valid bearer token is sent.'},
         },
     }
     stats_props = {

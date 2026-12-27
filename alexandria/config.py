@@ -27,9 +27,8 @@ def configure_app(app, root: Path) -> None:
         '0', 'false', 'no', 'off', '',
     )
 
-    # Optional shared-secret bearer token for the public reading-activity API.
-    # Left unset (the default), the endpoint stays fully open, matching the
-    # existing /export.<fmt> route's no-auth posture.
+    # Optional shared-secret bearer token for the JSON API. Left unset (the default),
+    # the API is open but never returns private notes.
     app.config['READING_API_TOKEN'] = os.getenv('READING_API_TOKEN') or None
 
 

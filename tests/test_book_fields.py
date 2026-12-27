@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 
 import pytest
 import sqlalchemy as sa
-from flask_migrate import upgrade
+from flask_migrate import downgrade, upgrade
 
 from alexandria.constants import BookStatus
 from alexandria.extensions import db
@@ -326,3 +326,36 @@ def test_export_hides_private_fields_from_anonymous(client, auth_client, make_bo
     anon = client.get('/export.json').get_json()[0]
     assert anon['personal_notes'] is None
     assert auth_client.get('/export.json').get_json()[0]['personal_notes'] == 'my private note'
+
+
+def test_public_review_is_exported_to_everyone(client, make_book):
+    make_book(public_review='Worth it')
+    assert client.get('/export.json').get_json()[0]['public_review'] == 'Worth it'
+
+
+def test_edit_public_review(app, auth_client, make_book):
+    bid = make_book()
+
+    def saved():
+        with app.app_context():
+            return db.session.get(Book, bid).public_review
+
+    auth_client.post(f'/edit/{bid}', data={'status': 'reading', 'public_review': '  Good one  '})
+    assert saved() == 'Good one'
+    assert 'Good one' in auth_client.get(f'/edit/{bid}').get_data(as_text=True)
+    auth_client.post(f'/edit/{bid}', data={'status': 'reading'})  # a form without the field
+    assert saved() == 'Good one'
+    auth_client.post(f'/edit/{bid}', data={'status': 'reading', 'public_review': ''})
+    assert saved() is None
+
+
+def test_public_review_migration_keeps_existing_books(app, make_book):
+    make_book(title='Kept')
+    with app.app_context():
+        upgrade()
+        downgrade(revision='c3d4e5f6a7b8')
+        columns = {c['name'] for c in db.inspect(db.engine).get_columns('book')}
+        assert 'public_review' not in columns
+        upgrade()
+        book = Book.query.one()
+        assert (book.title, book.public_review) == ('Kept', None)

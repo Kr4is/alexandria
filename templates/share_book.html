@@ -65,6 +65,13 @@
     </div>
 </article>
 
+{% if book.public_review %}
+<section class="sec" aria-labelledby="sh-review-h">
+    <div class="sec-head"><h2 id="sh-review-h">{{ _('My review') }}</h2></div>
+    <p class="bk-review">{{ book.public_review }}</p>
+</section>
+{% endif %}
+
 <section class="sec" aria-labelledby="preview-title">
     <div class="sec-head"><h2 id="preview-title">{{ _('The share card') }}</h2><span class="aside">{{ _('1200 × 630 PNG') }}</span></div>
     <figure class="sh-card">
