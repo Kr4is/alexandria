@@ -38,7 +38,8 @@ class Book(db.Model):
     date_added = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     date_finished = db.Column(db.DateTime, nullable=True)
     personal_rating = db.Column(db.Float, nullable=True)
-    personal_notes = db.Column(db.Text, nullable=True)
+    personal_notes = db.Column(db.Text, nullable=True)  # private: only the librarian sees it
+    public_review = db.Column(db.Text, nullable=True)  # shown to everyone
     current_page = db.Column(db.Integer, nullable=True)
     date_started = db.Column(db.DateTime, nullable=True)
     format = db.Column(db.String(20), nullable=True)  # paper | ebook | audiobook
@@ -84,6 +85,7 @@ class Book(db.Model):
             'date_finished': self.date_finished.strftime('%Y-%m-%d') if self.date_finished else None,
             'personal_rating': self.personal_rating,
             'personal_notes': self.personal_notes,
+            'public_review': self.public_review,
             'current_page': self.current_page,
             'date_started': self.date_started.strftime('%Y-%m-%d') if self.date_started else None,
             'format': self.format,

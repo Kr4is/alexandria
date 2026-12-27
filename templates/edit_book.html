@@ -105,6 +105,12 @@
                 <p class="hint" id="rating-hint">{{ _('Move the slider to rate; clear to leave it unrated.') }}</p>
             </div>
             <div class="field">
+                <label for="public_review">{{ _('Public review') }}</label>
+                <textarea name="public_review" id="public_review" rows="5" class="input" aria-describedby="public_review-hint"
+                    placeholder="{{ _('What did you think of it?') }}">{{ book.public_review or '' }}</textarea>
+                <p class="hint" id="public_review-hint">{{ _('Anyone can read it: on the page of the book, in exports and through the API.') }}</p>
+            </div>
+            <div class="field">
                 <label for="personal_notes">{{ _('Private notes') }}</label>
                 <textarea name="personal_notes" id="personal_notes" rows="5" class="input" aria-describedby="personal_notes-hint"
                     placeholder="{{ _('Only you see these.') }}">{{ book.personal_notes or '' }}</textarea>

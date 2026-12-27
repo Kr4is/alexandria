@@ -148,6 +148,13 @@ class TestBookDetailPage:
         assert 'Secret marginalia' not in client.get(f'/book/{bid}/share').get_data(as_text=True)
         assert 'Secret marginalia' in auth_client.get(f'/book/{bid}').get_data(as_text=True)
 
+    def test_public_review_is_shown_to_visitors_and_escaped(self, client, make_book):
+        bid = make_book(status=BookStatus.FINISHED, public_review='Loved it <b>a lot</b>')
+        for path in (f'/book/{bid}', f'/book/{bid}/share'):
+            html = client.get(path).get_data(as_text=True)
+            assert 'Loved it &lt;b&gt;a lot&lt;/b&gt;' in html
+        assert 'My review' not in client.get(f'/book/{make_book()}').get_data(as_text=True)
+
     def test_stamp_history_and_shelf_links(self, client, make_book):
         bid = make_book(status=BookStatus.FINISHED, date_started=datetime(2026, 1, 2, tzinfo=UTC),
                         date_finished=datetime(2026, 2, 3, tzinfo=UTC), shelves='Favourites, Sci fi',

@@ -209,6 +209,30 @@ class TestAuth:
         assert client.get('/api/openapi.json').status_code == 200
 
 
+class TestPrivateNotes:
+    PATHS = ('/api/books', '/api/books/{id}', '/api/reading-activity')
+
+    @pytest.fixture
+    def noted(self, make_book):
+        make_book(title='Now', personal_notes='SECRET', public_review='PUBLIC')
+        return make_book(title='Done', status='finished', date_finished=datetime.now(UTC),
+                         personal_notes='SECRET', public_review='PUBLIC')
+
+    @pytest.mark.parametrize('path', PATHS)
+    @pytest.mark.parametrize('headers', [{}, {'Authorization': 'Bearer '}, {'Authorization': 'Bearer None'}])
+    def test_open_api_never_returns_them(self, client, noted, path, headers):
+        response = client.get(path.format(id=noted), headers=headers)
+        body = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert 'SECRET' not in body and 'PUBLIC' in body
+
+    @pytest.mark.parametrize('path', PATHS)
+    def test_returned_with_the_token(self, app, client, noted, path):
+        app.config['READING_API_TOKEN'] = 'secret'
+        response = client.get(path.format(id=noted), headers={'Authorization': 'Bearer secret'})
+        assert 'SECRET' in response.get_data(as_text=True)
+
+
 class TestOpenApi:
     def test_structure(self, client):
         spec = client.get('/api/openapi.json').get_json()

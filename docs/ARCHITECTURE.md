@@ -190,6 +190,7 @@ erDiagram
         string shelves
         float personal_rating
         text personal_notes
+        text public_review
     }
 ```
 
@@ -207,7 +208,9 @@ Alexandria is single-user today.
 | `current_page` | Reading progress; with `page_count` gives the progress percentage |
 | `format` | `paper`, `ebook` or `audiobook` |
 | `shelves` | Comma-separated custom shelf names, stored like `categories` |
-| `personal_rating`, `personal_notes` | Your private rating and notes |
+| `personal_rating` | Your rating, visible to everyone |
+| `public_review` | Your review, visible to everyone (book page, share page, exports and API) |
+| `personal_notes` | Your private notes: only shown to the signed-in librarian, and in the API only with a valid token |
 
 Datetimes are stored naive in SQLite and treated as UTC; `services/stats.as_utc`
 normalises them before comparison. In JSON output dates are `YYYY-MM-DD`.

@@ -134,6 +134,15 @@ CATALOG = [
 ]
 
 
+# Public reviews, by slug
+REVIEWS = {
+    'hobbit': 'The coziest adventure there is. I came back for the dragon and stayed for the dinners.',
+    'dune': 'It asks for patience in the first hundred pages and pays it back.\n\n'
+            'The ecology is what stayed with me, more than the politics.',
+    'cien-anos': 'Los nombres se repiten y aun así nunca me perdí. Para leer sin prisa.',
+}
+
+
 def _rows(now: datetime) -> list[dict]:
     rows = []
     for (slug, title, authors, isbn, pages, cats, year, lang, avg, status, rating,
@@ -146,6 +155,7 @@ def _rows(now: datetime) -> list[dict]:
             'language': lang, 'average_rating': avg, 'status': status,
             'thumbnail': OPEN_LIBRARY.format(isbn) if isbn else None,
             'description': blurb, 'personal_rating': rating, 'personal_notes': notes,
+            'public_review': REVIEWS.get(slug),
             'date_finished': when if finished else None,
             # finished books were added well before they were finished
             'date_added': when - timedelta(days=read_days + 12 + days_ago % 40) if finished else when,

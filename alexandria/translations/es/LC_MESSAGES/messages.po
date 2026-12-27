@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alexandria 1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:57+0100\n"
+"POT-Creation-Date: 2026-12-27 14:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -785,6 +785,9 @@ msgstr "Releer"
 msgid "Edit record"
 msgstr "Editar ficha"
 
+msgid "My review"
+msgstr "Mi reseña"
+
 msgid "Notes"
 msgstr "Notas"
 
@@ -966,6 +969,19 @@ msgstr "Borrar"
 
 msgid "Move the slider to rate; clear to leave it unrated."
 msgstr "Mueve el control para valorar; bórralo para dejarlo sin nota."
+
+msgid "Public review"
+msgstr "Reseña pública"
+
+msgid "What did you think of it?"
+msgstr "¿Qué te pareció?"
+
+msgid ""
+"Anyone can read it: on the page of the book, in exports and through the "
+"API."
+msgstr ""
+"La puede leer cualquiera: en la página del libro, en las exportaciones y "
+"por la API."
 
 msgid "Private notes"
 msgstr "Notas privadas"

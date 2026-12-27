@@ -323,6 +323,8 @@ def update_book_from_form(book: Book, form) -> list[tuple[str, str]]:
         book.personal_rating = None
 
     book.personal_notes = form.get('personal_notes', '').strip() or None
+    if 'public_review' in form:
+        book.public_review = form['public_review'].strip() or None
 
     _apply_reading_fields(book, form, old_page, old_started, flashes)
 
