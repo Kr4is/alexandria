@@ -224,6 +224,9 @@ For books whose cover does not load at all, `flask covers repair` looks for anot
 edition on Open Library (exact title and a shared author surname). It prints what
 it would store or change and saves nothing; run it again with `--apply` to save.
 
+Google's small covers are stored in a larger size when there is one; the ones already
+stored are replaced in the background, only by the very same picture.
+
 A stored cover always wins and `repair` skips it. To replace one, delete
 `<COVERS_DIR>/<id>.jpg` and run `flask covers repair --apply` again.
 

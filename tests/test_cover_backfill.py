@@ -37,7 +37,7 @@ def test_backfill_stores_working_covers_only(app, monkeypatch):
     with app.app_context():
         add_books('Has Cover', 'No Cover')
         counts = cover_backfill.backfill()
-        assert counts == {'stored': 1, 'unresolved': 1}
+        assert counts == {'stored': 1, 'unresolved': 1, 'sharpened': 0}
         has = Book.query.filter_by(title='Has Cover').one()
         no = Book.query.filter_by(title='No Cover').one()
         assert cover_store.path_for(has.id).is_file()
@@ -54,7 +54,7 @@ def test_backfill_skips_books_that_already_have_a_file(app, monkeypatch):
     with app.app_context():
         add_books('Stored')
         cover_store.save(Book.query.one().id, image())
-        assert cover_backfill.backfill() == {'stored': 0, 'unresolved': 0}
+        assert cover_backfill.backfill() == {'stored': 0, 'unresolved': 0, 'sharpened': 0}
 
 
 def test_backfill_does_not_overlap_another_run(app, monkeypatch):
@@ -62,7 +62,7 @@ def test_backfill_does_not_overlap_another_run(app, monkeypatch):
     with app.app_context():
         add_books('Book')
         assert cover_backfill._take_lock()
-        assert cover_backfill.backfill() == {'stored': 0, 'unresolved': 0}  # another run holds the lock
+        assert cover_backfill.backfill() == {'stored': 0, 'unresolved': 0, 'sharpened': 0}  # another run holds the lock
         cover_backfill._release_lock()
 
 
