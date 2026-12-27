@@ -1,4 +1,4 @@
-"""Store a local cover for every book that has a working one but no file yet.
+"""Store a local cover for every book that has a working one but no file yet, and sharpen small ones.
 
 Runs once per process, in the background, after the first request, so the app
 never waits on it and CLI commands (migrations, tests) never trigger it.
@@ -17,9 +17,10 @@ from loguru import logger
 from alexandria.extensions import db
 from alexandria.models import Book
 from alexandria.services import cover_store
-from alexandria.services.covers import find_cover
+from alexandria.services.covers import SMALL_WIDTH, cover_width, fetch_valid, find_cover, same_picture
 
 PAUSE_SECONDS = 0.3
+TRIED_NAME = '.small-covers'  # files already known to have no larger version, one per line
 LOCK_NAME = '.backfill.lock'
 LOCK_MAX_AGE = 3600  # a lock older than this is a crashed run
 _start_lock = threading.Lock()
@@ -46,8 +47,8 @@ def _release_lock() -> None:
 
 
 def backfill() -> dict:
-    """Needs an app context. Returns counts: stored, unresolved (no working cover, or not savable)."""
-    counts = {'stored': 0, 'unresolved': 0}
+    """Needs an app context. Returns counts: stored, unresolved (no working cover, or not savable), sharpened."""
+    counts = {'stored': 0, 'unresolved': 0, 'sharpened': 0}
     if not _take_lock():
         return counts
     try:
@@ -60,6 +61,7 @@ def backfill() -> dict:
             else:
                 counts['unresolved'] += 1
             time.sleep(PAUSE_SECONDS)
+        counts['sharpened'] = _sharpen()
     finally:
         _release_lock()
         db.session.remove()
@@ -70,6 +72,31 @@ def backfill() -> dict:
             **counts,
         )
     return counts
+
+
+def _sharpen() -> int:
+    """Replace small stored covers by a larger version of the same picture, each tried once."""
+    tried_file = cover_store.covers_dir() / TRIED_NAME
+    tried = set(tried_file.read_text().split()) if tried_file.is_file() else set()
+    covers = [(book.id, lang, url) for book in Book.query.order_by(Book.id).all()
+              for lang, url in [(None, book.remote_cover_url), *((e.lang, e.thumbnail) for e in book.editions)]]
+    db.session.rollback()  # no open transaction while downloading
+    done = 0
+    for book_id, lang, url in covers:
+        path = cover_store.path_for(book_id, lang)
+        old = cover_store.read(book_id, lang)
+        if not url or not old or path.name in tried or cover_width(old) >= SMALL_WIDTH:
+            continue
+        new = fetch_valid(url)
+        if new and cover_width(new) > cover_width(old) and same_picture(old, new):
+            done += cover_store.save(book_id, new, lang)
+        elif new:  # answered, with nothing better; a failed request is tried again next time
+            with tried_file.open('a') as f:
+                f.write(f'{path.name}\n')
+        time.sleep(PAUSE_SECONDS)
+    if done:
+        logger.info('cover backfill: {} small covers replaced by larger ones', done)
+    return done
 
 
 def _run(app) -> None:

@@ -23,6 +23,14 @@ def sanitize_google_cover_url(url: str | None) -> str | None:
     return url.rstrip('&?') or None
 
 
+def larger_google_cover_url(url: str | None, width: int = 600) -> str | None:
+    """The same Google Books image, wider and without the folded corner; None for other providers."""
+    if not url or not re.match(r'https://books\.google\.[a-z.]+/books/', url):
+        return None
+    url = re.sub(r'&(edge|fife)=[^&]*', '', url)
+    return f'{url}&fife=w{width}'
+
+
 def best_cover_from_image_links(image_links: dict | None) -> str | None:
     if not image_links:
         return None

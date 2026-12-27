@@ -13,15 +13,17 @@ from dataclasses import dataclass, field
 
 import requests
 from loguru import logger
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 from alexandria.services import cover_store
-from alexandria.utils.covers import resolve_cover_fallback_url, resolve_cover_url
+from alexandria.utils.covers import larger_google_cover_url, resolve_cover_fallback_url, resolve_cover_url
 
 TIMEOUT = (5, 10)  # repair runs unattended: be patient. Adding a book passes a shorter one.
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 25_000_000
 MIN_SIDE = 100
+SMALL_WIDTH = 250  # looks blurred on the book page
+SAME_PICTURE = 12  # mean difference per channel, 0-255
 GOOGLE_PLACEHOLDER_SIZE = (128, 170)
 USER_AGENT = 'Alexandria/1.0'
 OPEN_LIBRARY_SEARCH = 'https://openlibrary.org/search.json'
@@ -84,11 +86,40 @@ def is_real_cover(data: bytes | None, url: str = '') -> bool:
 
 
 def fetch_valid(url: str | None, timeout=TIMEOUT) -> bytes | None:
-    """The image bytes if ``url`` serves a real cover, else None."""
+    """The image bytes if ``url`` serves a real cover, else None. Google's small ones come enlarged."""
     if not url:
         return None
     data = _get(url, timeout=timeout)
-    return data if is_real_cover(data, url) else None
+    if not is_real_cover(data, url):
+        return None
+    return _larger(url, data, timeout) or data
+
+
+def cover_width(data: bytes) -> int:
+    return Image.open(io.BytesIO(data)).width
+
+
+def _larger(url: str, data: bytes, timeout) -> bytes | None:
+    """A wider version of a small Google cover, only if it is the very same picture."""
+    larger_url = larger_google_cover_url(url)
+    if not larger_url or cover_width(data) >= SMALL_WIDTH:
+        return None
+    larger = _get(larger_url, timeout=timeout)
+    if is_real_cover(larger, larger_url) and cover_width(larger) > cover_width(data) and same_picture(data, larger):
+        return larger
+    return None
+
+
+def same_picture(a: bytes, b: bytes) -> bool:
+    """Whether two images are the same cover at different sizes ("image not available" is not)."""
+    try:
+        one, two = (Image.open(io.BytesIO(x)).convert('RGB') for x in (a, b))
+        if abs(one.width / one.height - two.width / two.height) > 0.05:
+            return False
+        one, two = (img.resize((16, 24), Image.BOX) for img in (one, two))
+        return sum(ImageStat.Stat(ImageChops.difference(one, two)).mean) / 3 < SAME_PICTURE
+    except Exception:  # noqa: BLE001 - anything undecodable is not the same
+        return False
 
 
 def validate(url: str | None, timeout=TIMEOUT) -> bool:
