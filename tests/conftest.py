@@ -24,6 +24,8 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv('DEFAULT_LOCALE', 'en')
     monkeypatch.setenv('LIBRARIAN_USERNAME', 'admin')
     monkeypatch.setenv('LIBRARIAN_PASSWORD', 'testpass')
+    for name in ('UMAMI_SCRIPT_URL', 'UMAMI_WEBSITE_ID', 'UMAMI_DOMAINS'):
+        monkeypatch.setenv(name, '')  # a local .env must not turn analytics on
     application = create_app()
     application.config['WTF_CSRF_ENABLED'] = False
     application.config['RATELIMIT_ENABLED'] = False
