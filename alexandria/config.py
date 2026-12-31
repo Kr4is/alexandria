@@ -36,6 +36,10 @@ def configure_app(app, root: Path) -> None:
     # the API is open but never returns private notes.
     app.config['READING_API_TOKEN'] = os.getenv('READING_API_TOKEN') or None
 
+    # Optional visit counting with Umami. Off unless both the script URL and the website ID are set.
+    for name in ('UMAMI_SCRIPT_URL', 'UMAMI_WEBSITE_ID', 'UMAMI_DOMAINS'):
+        app.config[name] = os.getenv(name, '').strip()
+
 
 def _resolve_database_uri(root: Path) -> str:
     db_url = os.getenv('DATABASE_URL')

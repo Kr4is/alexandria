@@ -208,6 +208,9 @@ cp .env.example .env
 | `COVERS_DIR` | Where covers are stored once downloaded and served from `/cover/<id>`; keep it on the persistent volume | `instance/covers` |
 | `DATABASE_URL` | SQLite database URI | `sqlite:///instance/alexandria.db` |
 | `READING_API_TOKEN` | Optional bearer token for the public JSON API. Unset leaves the API open, without your private notes | _(unset)_ |
+| `UMAMI_SCRIPT_URL` | Optional [Umami](https://umami.is) script URL, to count visits. Needs `UMAMI_WEBSITE_ID` too; the logged-in librarian is never counted | _(unset)_ |
+| `UMAMI_WEBSITE_ID` | ID of the website in Umami | _(unset)_ |
+| `UMAMI_DOMAINS` | Comma-separated hostnames where visits count; unset counts them on any host | _(unset)_ |
 | `FLASK_ENV` | Set to `production` to mark session cookies as `Secure` (serve over HTTPS) | _(unset)_ |
 | `ADMINER_PASSWORD` | Password for the optional Adminer service in `docker-compose.yml` | _(see `.env.example`)_ |
 

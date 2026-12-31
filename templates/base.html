@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='dist/app.css') }}">
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
     {% if current_lang() != 'en' %}<script type="application/json" id="i18n">{{ js_strings('app.js', *(['scan.js'] if ep == 'books.scan' else []))|tojson }}</script>{% endif %}
+    {#- Visitors only: the librarian's own sessions are not counted. #}
+    {% if config['UMAMI_SCRIPT_URL'] and config['UMAMI_WEBSITE_ID'] and not current_user.is_authenticated %}<script defer src="{{ config['UMAMI_SCRIPT_URL'] }}" data-website-id="{{ config['UMAMI_WEBSITE_ID'] }}"{% if config['UMAMI_DOMAINS'] %} data-domains="{{ config['UMAMI_DOMAINS'] }}"{% endif %}></script>{% endif %}
     {% block head %}{% endblock %}
 </head>
 
